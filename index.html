@@ -12,7 +12,7 @@
             --card-bg: #ffffff;
             --text-main: #2c3e50;
             --text-sub: #7f8c8d;
-            --accent-color: #2ecc71;
+            --text-romaji: #2980b9;
         }
 
         body {
@@ -57,29 +57,35 @@
             flex: 1;
         }
 
-        /* Bộ lọc chủ đề */
-        .filter-section {
+        /* Thanh cấu hình (Chủ đề & Tốc độ) */
+        .config-section {
             background: var(--card-bg);
-            padding: 15px;
+            padding: 20px;
             border-radius: 12px;
             box-shadow: 0 4px 6px rgba(0,0,0,0.05);
             margin-bottom: 25px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        @media (max-width: 600px) {
+            .config-section {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .config-group {
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 8px;
         }
 
-        .filter-title {
+        .config-label {
             font-weight: bold;
-            font-size: 0.95rem;
+            font-size: 0.85rem;
             color: var(--text-sub);
             text-transform: uppercase;
-        }
-
-        .select-wrapper {
-            position: relative;
-            display: flex;
-            width: 100%;
         }
 
         select {
@@ -93,6 +99,7 @@
             cursor: pointer;
             outline: none;
             transition: border-color 0.2s;
+            box-sizing: border-box;
         }
 
         select:focus {
@@ -143,13 +150,22 @@
             font-size: 1.4rem;
             font-weight: 700;
             color: #1a202c;
-            margin-bottom: 6px;
-            line-height: 1.4;
+            margin-bottom: 2px;
+            line-height: 1.3;
+        }
+
+        .romaji-text {
+            font-size: 0.95rem;
+            color: var(--text-romaji);
+            font-style: italic;
+            margin-bottom: 8px;
         }
 
         .meaning-text {
             font-size: 1.05rem;
-            color: var(--text-sub);
+            color: var(--text-main);
+            border-top: 1px dashed #edf2f7;
+            padding-top: 6px;
         }
 
         .btn-audio {
@@ -210,6 +226,7 @@
             box-sizing: border-box;
             font-size: 0.9rem;
             border-top: 3px solid var(--primary-color);
+            line-height: 1.5;
         }
 
         footer strong {
@@ -221,23 +238,31 @@
 <body>
 
     <header>
-        <!-- Thay NIHONGO PRO thành tên tác giả Phạm Văn Vũ ở đây -->
         <h1>PHẠM VĂN VŨ</h1>
         <p>Học Tiếng Nhật Thông Minh Mỗi Ngày</p>
     </header>
 
     <div class="main-container">
-        <!-- Bộ lọc -->
-        <div class="filter-section">
-            <div class="filter-title">Chọn chủ đề học tập:</div>
-            <div class="select-wrapper">
+        <!-- Khu vực cấu hình bộ lọc & tốc độ -->
+        <div class="config-section">
+            <div class="config-group">
+                <div class="config-label">Chủ đề học tập:</div>
                 <select id="topic-select" onchange="generateQuestions()">
-                    <option value="all">-- Ngẫu nhiên tất cả chủ đề --</option>
+                    <option value="all">-- Ngẫu nhiên tất cả --</option>
                     <option value="chao-hoi">Chào hỏi - Giao tiếp</option>
                     <option value="tu-dong-hoa">Điện tự động hóa</option>
                     <option value="an-uong">Ăn uống</option>
                     <option value="du-lich">Du lịch</option>
                     <option value="trang-phuc">Trang phục</option>
+                </select>
+            </div>
+
+            <div class="config-group">
+                <div class="config-label">Tốc độ đọc giọng nói:</div>
+                <select id="speed-select">
+                    <option value="0.6">Chậm</option>
+                    <option value="0.85" selected>Vừa phải</option>
+                    <option value="1.15">Nhanh</option>
                 </select>
             </div>
         </div>
@@ -252,214 +277,213 @@
     </div>
 
     <footer>
-        Phần mềm được phát triển bởi tác giả: <strong>Phạm Văn Vũ</strong><br>
-        &copy; 2026 Toàn bộ bản quyền được bảo lưu.
+        Người viết ứng dụng: <strong>Phạm Văn Vũ</strong><br>
+        &copy; 2026 Toàn bộ bản quyền hệ thống được bảo lưu.
     </footer>
 
     <script>
-        // KHO DỮ LIỆU CHUẨN 180 CÂU PHÂN CHIA THEO CHỦ ĐỀ
+        // KHO DỮ LIỆU CHUẨN ĐÃ BỔ SUNG PHIÊN ÂM (ROMAJI)
         const database = {
             "chao-hoi": [
-                { jp: "はじめまして。", vi: "Rất vui được gặp bạn (lần đầu tiên)." },
-                { jp: "どうぞよろしくお願いします。", vi: "Rất mong nhận được sự giúp đỡ." },
-                { jp: "おはようございます。", vi: "Chào buổi sáng." },
-                { jp: "こんにちは。", vi: "Chào buổi trưa/chiều." },
-                { jp: "こんばんは。", vi: "Chào buổi tối." },
-                { jp: "おやすみなさい。", vi: "Chúc ngủ ngon." },
-                { jp: "お元気ですか？", vi: "Bạn có khỏe không?" },
-                { jp: "おかげさまで元気です。", vi: "Nhờ trời tôi khỏe." },
-                { jp: "ありがとう。 / ありがとうございます。", vi: "Cảm ơn. / Xin cảm ơn rất nhiều." },
-                { jp: "すみません。", vi: "Xin lỗi / Xin hỏi..." },
-                { jp: "ごめんなさい。", vi: "Tôi xin lỗi." },
-                { jp: "いいえ、どういたしまして。", vi: "Không có chi, không sao đâu." },
-                { jp: "さようなら。", vi: "Tạm biệt (lâu ngày gặp lại)." },
-                { jp: "では、また。", vi: "Hẹn gặp lại nhé." },
-                { jp: "行ってきます。", vi: "Tôi đi đây (người đi ra ngoài nói)." },
-                { jp: "行ってらっしゃい。", vi: "Bạn đi nhé (người ở lại nói)." },
-                { jp: "ただいま。", vi: "Tôi đã về rồi đây." },
-                { jp: "おかえりなさい。", vi: "Bạn đã về rồi à." },
-                { jp: "お先に失礼します。", vi: "Tôi xin phép về trước." },
-                { jp: "お疲れ様でした。", vi: "Bạn đã vất vả rồi (sau ca làm)." },
-                { jp: "おめでとうございます。", vi: "Xin chúc mừng!" },
-                { jp: "お名前は何ですか？", vi: "Tên bạn là gì?" },
-                { jp: "私はヴーと申します。", vi: "Tôi tên là Vũ." },
-                { jp: "おいくつですか？", vi: "Bạn bao nhiêu tuổi?" },
-                { jp: "どこから来ましたか？", vi: "Bạn từ đâu đến?" },
-                { jp: "ベトナムから来ました。", vi: "Tôi đến từ Việt Nam." },
-                { jp: "しばらくでしたね。", vi: "Lâu rồi không gặp nhỉ." },
-                { jp: "お邪魔します。", vi: "Xin lỗi đã làm phiền (khi vào nhà)." },
-                { jp: "大丈夫ですか？", vi: "Bạn không sao chứ?" },
-                { jp: "はい、大丈夫です。", vi: "Vâng, tôi không sao." }
+                { jp: "はじめまして。", ro: "Hajimemashite.", vi: "Rất vui được gặp bạn (lần đầu tiên)." },
+                { jp: "どうぞよろしくお願いします。", ro: "Douzo yoroshiku onegaishimasu.", vi: "Rất mong nhận được sự giúp đỡ." },
+                { jp: "おはようございます。", ro: "Ohayou gozaimasu.", vi: "Chào buổi sáng." },
+                { jp: "こんにちは。", ro: "Konnichiwa.", vi: "Chào buổi trưa/chiều." },
+                { jp: "こんばんは。", ro: "Konbanwa.", vi: "Chào buổi tối." },
+                { jp: "おやすみなさい。", ro: "Oyasuminasai.", vi: "Chúc ngủ ngon." },
+                { jp: "お元気ですか？", ro: "O genki desu ka?", vi: "Bạn có khỏe không?" },
+                { jp: "おかげさまで元気です。", ro: "Okagesama de genki desu.", vi: "Nhờ trời tôi khỏe." },
+                { jp: "ありがとうございます。", ro: "Arigatou gozaimasu.", vi: "Xin cảm ơn rất nhiều." },
+                { jp: "すみません。", ro: "Sumimasen.", vi: "Xin lỗi / Xin hỏi..." },
+                { jp: "ごめんなさい。", ro: "Gomennasai.", vi: "Tôi xin lỗi." },
+                { jp: "いいえ、どういたしまして。", ro: "Iie, douitashimashite.", vi: "Không có chi, không sao đâu." },
+                { jp: "さようなら。", ro: "Sayounara.", vi: "Tạm biệt." },
+                { jp: "では、また。", ro: "Dewa, mata.", vi: "Hẹn gặp lại nhé." },
+                { jp: "行ってきます。", ro: "Ittekimasu.", vi: "Tôi đi đây (người đi ra ngoài nói)." },
+                { jp: "行ってらっしゃい。", ro: "Itterasshai.", vi: "Bạn đi nhé (người ở lại nói)." },
+                { jp: "ただいま。", ro: "Tadaima.", vi: "Tôi đã về rồi đây." },
+                { jp: "おかえりなさい。", ro: "Okaerinasai.", vi: "Bạn đã về rồi à." },
+                { jp: "お先に失礼します。", ro: "Osaki ni shitsurei shimasu.", vi: "Tôi xin phép về trước." },
+                { jp: "お疲れ様でした。", ro: "Otsukaresama deshita.", vi: "Bạn đã vất vả rồi (sau ca làm)." },
+                { jp: "おめでとうございます。", ro: "Omedetou gozaimasu.", vi: "Xin chúc mừng!" },
+                { jp: "お名前は何ですか？", ro: "O namae wa nan desu ka?", vi: "Tên bạn là gì?" },
+                { jp: "私はヴーと申します。", ro: "Watashi wa Vuu to mōshimasu.", vi: "Tôi tên là Vũ." },
+                { jp: "おいくつですか？", ro: "O ikutsu desu ka?", vi: "Bạn bao nhiêu tuổi?" },
+                { jp: "どこから来ましたか？", ro: "Doko kara kimashita ka?", vi: "Bạn từ đâu đến?" },
+                { jp: "ベトナムから来ました。", ro: "Betonamu kara kimashita.", vi: "Tôi đến từ Việt Nam." },
+                { jp: "しばらくでしたね。", ro: "Shibaraku deshita ne.", vi: "Lâu rồi không gặp nhỉ." },
+                { jp: "お邪魔します。", ro: "Ojamashimasu.", vi: "Xin lỗi đã làm phiền (khi vào nhà)." },
+                { jp: "大丈夫ですか？", ro: "Daijoubu desu ka?", vi: "Bạn không sao chứ?" },
+                { jp: "はい、大丈夫です。", ro: "Hai, daijoubu desu.", vi: "Vâng, tôi không sao." }
             ],
             "tu-dong-hoa": [
-                { jp: "自動化システム", vi: "Hệ thống tự động hóa" },
-                { jp: "制御盤の電源を入れてください。", vi: "Hãy bật nguồn tủ điều khiển." },
-                { jp: "PLCのプログラムを確認します。", vi: "Tôi sẽ kiểm tra chương trình PLC." },
-                { jp: "センサーが反応していません。", vi: "Cảm biến không phản hồi." },
-                { jp: "インバータの周波数を設定する。", vi: "Cài đặt tần số cho biến tần." },
-                { jp: "非常停止ボタンを押してください！", vi: "Hãy nhấn nút dừng khẩn cấp!" },
-                { jp: "電気回路図をチェックしてください。", vi: "Hãy kiểm tra sơ đồ mạch điện." },
-                { jp: "サーボモーターの調整が必要です。", vi: "Cần phải điều chỉnh động cơ servo." },
-                { jp: "通信エラーが発生しました。", vi: "Đã xảy ra lỗi giao tiếp/truyền thông." },
-                { jp: "配線が緩んでいます。", vi: "Dây dẫn bị lỏng." },
-                { jp: "タッチパネルの感 độがいいです。", vi: "Độ nhạy màn hình cảm ứng rất tốt." },
-                { jp: "シーケンス制御の基本", vi: "Cơ bản về điều khiển tuần tự" },
-                { jp: "リレーの接点を点検する。", vi: "Kiểm tra tiếp điểm rơ-le." },
-                { jp: "近接センサーが壊れました。", vi: "Cảm biến tiệm cận bị hỏng rồi." },
-                { jp: "光電センサーの光軸調整", vi: "Điều chỉnh trục quang cảm biến quang" },
-                { jp: "電磁弁が作動しません。", vi: "Van điện từ không hoạt động." },
-                { jp: "主電源を切ってください。", vi: "Hãy tắt nguồn điện chính." },
-                { jp: "漏電遮断器がトリップした。", vi: "Aptomat chống rò đã bị nhảy (trip)." },
-                { jp: "三相誘導電動機", vi: "Động cơ không đồng bộ 3 pha" },
-                { jp: "電圧と電流を測定する。", vi: "Đo điện áp và dòng điện." },
-                { jp: "テスターを貸してください。", vi: "Cho tôi mượn đồng hồ vạn năng (vôm kế)." },
-                { jp: "回路の短絡（ショート）に注意。", vi: "Chú ý hiện tượng ngắn mạch (chập điện)." },
-                { jp: "アース（接地）を接続する。", vi: "Đấu dây nối đất (tiếp địa)." },
-                { jp: "ノイズ対策をしてください。", vi: "Hãy xử lý chống nhiễu." },
-                { jp: "パラメータを初期化する。", vi: "Khởi tạo lại (reset) tham số." },
-                { jp: "入出力信号（I/O）の確認", vi: "Kiểm tra tín hiệu vào/ra (I/O)." },
-                { jp: "コンデンサの容量抜け", vi: "Tụ điện bị suy hao điện dung." },
-                { jp: "トランスの二次側電圧", vi: "Điện áp phía thứ cấp của máy biến áp" },
-                { jp: "計器のキャリブレーション", vi: "Hiệu chuẩn thiết bị đo" },
-                { jp: "プログラムをバックアップする。", vi: "Sao lưu (backup) chương trình." },
-                { jp: "リミットスイッチの位置調整", vi: "Điều chỉnh vị trí công tắc hành trình" },
-                { jp: "空気圧バルブを点検する。", vi: "Kiểm tra van khí nén." },
-                { jp: "ソレノイドコイルの断線", vi: "Đứt cuộn dây solenoid" },
-                { jp: "エンコーダのパルス数", vi: "Số xung của bộ mã hóa vòng quay (encoder)" },
-                { jp: "マグネットスイッチ（電磁接触器）", vi: "Khởi động từ (công tắc tơ màng từ)" },
-                { jp: "手動モードに切り替えます。", vi: "Chuyển sang chế độ bằng tay (Manual)." },
-                { jp: "自動運転を開始します。", vi: "Bắt đầu vận hành tự động (Auto)." },
-                { jp: "シリンダーの動作が遅い。", vi: "Xilanh hoạt động bị chậm." },
-                { jp: "圧力スイッチのしきい値", vi: "Ngưỡng cài đặt của công tắc áp suất" },
-                { jp: "温度コントローラーの設定", vi: "Cài đặt bộ điều khiển nhiệt độ" },
-                { jp: "ヒューズが飛んでいます。", vi: "Cầu chì bị đứt (nổ) rồi." },
-                { jp: "絶縁抵抗を測定してください。", vi: "Hãy đo điện trở cách điện." },
-                { jp: "端子台のネジを締める。", vi: "Vặn chặt ốc ở cầu đấu (hộp nối)." },
-                { jp: "過負荷保護（サーマルリレー）", vi: "Bảo vệ quá tải (rơ-le nhiệt)" },
-                { jp: "アナログ信号のデバッグ", vi: "Sửa lỗi (debug) tín hiệu analog" },
-                { jp: "配線ダクト内にきれいに収める。", vi: "Gom dây gọn gàng vào trong máng cáp." },
-                { jp: "結線ミスがあります。", vi: "Có lỗi đấu nối sai dây." },
-                { jp: "定格電圧を確認してください。", vi: "Hãy xác nhận điện áp định mức." },
-                { jp: "直流（DC）と交流（AC）", vi: "Điện một chiều (DC) và xoay chiều (AC)" },
-                { jp: "ステップモーターの脱調", vi: "Mất bước của động cơ bước (step motor)" },
-                { jp: "制御アルゴリズムの変更", vi: "Thay đổi thuật toán điều khiển" },
-                { jp: "出力リレーがONのままです。", vi: "Rơ-le đầu ra cứ giữ trạng thái ON." },
-                { jp: "断線アラームが鳴った。", vi: "Cảnh báo đứt dây đã kêu lên." },
-                { jp: "試運転（テストラン）を行う。", vi: "Tiến hành chạy thử nghiệm (commissioning)." },
-                { jp: "メンテナンス周期의 확인", vi: "Kiểm tra chu kỳ bảo dưỡng." },
-                { jp: "ファームウェアを更新する。", vi: "Cập nhật phần mềm hệ thống (firmware)." },
-                { jp: "防塵防滴仕様のケース", vi: "Vỏ tủ tiêu chuẩn chống bụi chống nước" },
-                { jp: "仕様書を読んでください。", vi: "Hãy đọc bảng thông số kỹ thuật." },
-                { jp: "稼働率を向上させる。", vi: "Nâng cao hiệu suất/tỷ lệ hoạt động." },
-                { jp: "システムが正常に起動しました。", vi: "Hệ thống đã khởi động bình thường." }
+                { jp: "自動化システム", ro: "Jidouka shisutemu", vi: "Hệ thống tự động hóa" },
+                { jp: "制御盤の電源を入れてください。", ro: "Seigyoban no dengen wo irete kudasai.", vi: "Hãy bật nguồn tủ điều khiển." },
+                { jp: "PLCのプログラムを確認します。", ro: "Pī-āru-shī no puroguramu wo kakunin shimasu.", vi: "Tôi sẽ kiểm tra chương trình PLC." },
+                { jp: "センサーが反応していません。", ro: "Sensā ga hannou shite imasen.", vi: "Cảm biến không phản hồi." },
+                { jp: "インバータの周波数を設定する。", ro: "Inbāta no shuuhasuu wo settei suru.", vi: "Cài đặt tần số cho biến tần." },
+                { jp: "非常停止ボタンを押してください！", ro: "Hijou teishi botan wo oshite kudasai!", vi: "Hãy nhấn nút dừng khẩn cấp!" },
+                { jp: "電気回路図をチェックしてください。", ro: "Denki kaarozru wo chekku shite kudasai.", vi: "Hãy kiểm tra sơ đồ mạch điện." },
+                { jp: "サーボモーターの調整が必要です。", ro: "Sābomōtā no chousei ga hitsuyou desu.", vi: "Cần phải điều chỉnh động cơ servo." },
+                { jp: "通信エラーが発生しました。", ro: "Tsuushin erā ga hacsei shimashita.", vi: "Đã xảy ra lỗi giao tiếp/truyền thông." },
+                { jp: "配線が緩んでいます。", ro: "Haisen ga yurunde imasu.", vi: "Dây dẫn bị lỏng." },
+                { jp: "タッチパネルの感度がいいです。", ro: "Tacchipaneru no kando ga ii desu.", vi: "Độ nhạy màn hình cảm ứng rất tốt." },
+                { jp: "シーケンス制御の基本", ro: "Shīkensu seigyo no kihon", vi: "Cơ bản về điều khiển tuần tự" },
+                { jp: "リレーの接点を点検する。", ro: "Rirē no setten wo tenken suru.", vi: "Kiểm tra tiếp điểm rơ-le." },
+                { jp: "近接センサーが壊れました。", ro: "Kinsetsu sensā ga kowaremashita.", vi: "Cảm biến tiệm cận bị hỏng rồi." },
+                { jp: "光電センサーの光軸調整", ro: "Kouden sensā no koujiku chousei", vi: "Điều chỉnh trục quang cảm biến quang" },
+                { jp: "電磁弁が作動しません。", ro: "Denjiben ga sadou shimen.", vi: "Van điện từ không hoạt động." },
+                { jp: "主電源を切ってください。", ro: "Shudengen wo kitte kudasai.", vi: "Hãy tắt nguồn điện chính." },
+                { jp: "漏電遮断器がトリップした。", ro: "Rouden shadanki ga torippu shita.", vi: "Aptomat chống rò đã bị nhảy (trip)." },
+                { jp: "三相誘導電動機", ro: "Sansou yuudou dendouki", vi: "Động cơ không đồng bộ 3 pha" },
+                { jp: "電圧と電流を測定する。", ro: "電圧 to denryuu wo sokutei suru.", vi: "Đo điện áp và dòng điện." },
+                { jp: "テスターを貸してください。", ro: "Tesutā wo kashite kudasai.", vi: "Cho tôi mượn đồng hồ vạn năng (vôm kế)." },
+                { jp: "回路の短絡（ショート）に注意。", ro: "Kairo no tankaku (shōto) ni chuui.", vi: "Chú ý hiện tượng ngắn mạch (chập điện)." },
+                { jp: "アース（接地）を接続する。", ro: "Āsu (secchi) wo setsuzoku suru.", vi: "Đấu dây nối đất (tiếp địa)." },
+                { jp: "ノイズ対策をしてください。", vi: "Hãy xử lý chống nhiễu.", ro: "Noizu taisaku wo shite kudasai." },
+                { jp: "パラメータを初期化する。", ro: "Paramēta wo shokika suru.", vi: "Khởi tạo lại (reset) tham số." },
+                { jp: "入出力信号（I/O）の確認", ro: "Nyuushutsuryoku shingou (I/O) no kakunin", vi: "Kiểm tra tín hiệu vào/ra (I/O)." },
+                { jp: "コンデンサの容量抜け", ro: "Kondensa no youryou nuke", vi: "Tụ điện bị suy hao điện dung." },
+                { jp: "トランスの二次側電圧", ro: "Toransu no nijigawa denatsu", vi: "Điện áp phía thứ cấp của máy biến áp" },
+                { jp: "計器のキャリブレーション", ro: "Keiki no kyariburēshon", vi: "Hiệu chuẩn thiết bị đo" },
+                { jp: "プログラムをバックアップする。", ro: "Purogramu wo bakkuappu suru.", vi: "Sao lưu (backup) chương trình." },
+                { jp: "リミットスイッチの位置調整", ro: "Rimittosuicchi no ichi chousei", vi: "Điều chỉnh vị trí công tắc hành trình" },
+                { jp: "空気圧バルブを点検する。", ro: "Kuuakiatsu barubu wo tenken suru.", vi: "Kiểm tra van khí nén." },
+                { jp: "ソレノイドコイルの断線", ro: "Sorenoido koiru no dansen", vi: "Đứt cuộn dây solenoid" },
+                { jp: "エンコーダのパルス数", ro: "Enkōda no parusu suu", vi: "Số xung của bộ mã hóa vòng quay (encoder)" },
+                { jp: "マグネットスイッチ", ro: "Magunettosuicchi", vi: "Khởi động từ (công tắc tơ màng từ)" },
+                { jp: "手動モードに切り替えます。", ro: "Shudou mōdo ni kirikaemasu.", vi: "Chuyển sang chế độ bằng tay (Manual)." },
+                { jp: "自動運転を開始します。", ro: "Jidou unten wo kaishi shimasu.", vi: "Bắt đầu vận hành tự động (Auto)." },
+                { jp: "シリンダーの動作が遅い。", ro: "Shirindā no dousa ga osoi.", vi: "Xilanh hoạt động bị chậm." },
+                { jp: "圧力スイッチのしきい値", ro: "Atsuryoku suicchi no shikii-chi", vi: "Ngưỡng cài đặt của công tắc áp suất" },
+                { jp: "温度コントローラーの設定", ro: "Ondo kontorōrā no settei", vi: "Cài đặt bộ điều khiển nhiệt độ" },
+                { jp: "ヒューズが飛んでいます。", ro: "Hyuuzu ga tonde imasu.", vi: "Cầu chì bị đứt (nổ) rồi." },
+                { jp: "絶縁抵抗を測定してください。", ro: "Zetsuen teikou wo sokutei shite kudasai.", vi: "Hãy đo điện trở cách điện." },
+                { jp: "端子台のネジを締める。", ro: "Tanshidai no neji wo shimeru.", vi: "Vặn chặt ốc ở cầu đấu (hộp nối)." },
+                { jp: "過負荷保護（サーマルリレー）", ro: "Kafuka hogo (Sāmaru rirē)", vi: "Bảo vệ quá tải (rơ-le nhiệt)" },
+                { jp: "アナログ信号のデバッグ", ro: "Anarogu shingou no debaggu", vi: "Sửa lỗi (debug) tín hiệu analog" },
+                { jp: "配線ダクト内にきれいに収める。", ro: "Haisen dakuto nai ni kirei ni osameru.", vi: "Gom dây gọn gàng vào trong máng cáp." },
+                { jp: "結線ミスがあります。", ro: "Kessen misu ga arimasu.", vi: "Có lỗi đấu nối sai dây." },
+                { jp: "定格電圧を確認してください。", ro: "Teikaku denatsu wo kakunin shite kudasai.", vi: "Hãy xác nhận điện áp định mức." },
+                { jp: "直流（DC）と交流（AC）", ro: "Chokuryuu (DC) to kouryuu (AC)", vi: "Điện một chiều (DC) và xoay chiều (AC)" },
+                { jp: "ステップモーターの脱調", ro: "Suteppumōtā no dacchou", vi: "Mất bước của động cơ bước (step motor)" },
+                { jp: "制御アルゴリズムの変更", ro: "Seigyo arugorizumu no henkou", vi: "Thay đổi thuật toán điều khiển" },
+                { jp: "出力リレーがONのままです。", ro: "Shutsuryoku rirē ga ON no mama desu.", vi: "Rơ-le đầu ra cứ giữ trạng thái ON." },
+                { jp: "断線アラームが鳴った。", ro: "Dansen arāmu ga natta.", vi: "Cảnh báo đứt dây đã kêu lên." },
+                { jp: "試運転（テストラン）を行う。", ro: "Shiunten (tesutoran) wo okonau.", vi: "Tiến hành chạy thử nghiệm (commissioning)." },
+                { jp: "メンテナンス周期の確認", ro: "Mentenansu shuuki no kakunin", vi: "Kiểm tra chu kỳ bảo dưỡng." },
+                { jp: "ファームウェアを更新する。", ro: "Fāmuwea wo koushin suru.", vi: "Cập nhật phần mềm hệ thống (firmware)." },
+                { jp: "防塵防滴仕様のケース", ro: "Boujin bouteki shiyou no kēsu", vi: "Vỏ tủ tiêu chuẩn chống bụi chống nước" },
+                { jp: "仕様書を読んでください。", ro: "Shiyousho wo yonde kudasai.", vi: "Hãy đọc bảng thông số kỹ thuật." },
+                { jp: "稼働率を向上させる。", ro: "Kadouritsu wo koujou saseru.", vi: "Nâng cao hiệu suất/tỷ lệ hoạt động." },
+                { jp: "システムが正常に起動しました。", ro: "Shisutemu ga seijou ni kidou shimashita.", vi: "Hệ thống đã khởi động bình thường." }
             ],
             "an-uong": [
-                { jp: "お腹が空きました。", vi: "Tôi đói bụng rồi." },
-                { jp: "喉が渇きました。", vi: "Tôi khát nước rồi." },
-                { jp: "いただきます。", vi: "Xin mời (nói trước khi ăn)." },
-                { jp: "ごちそうさまでした。", vi: "Cảm ơn vì bữa ăn ngon (nói sau khi ăn)." },
-                { jp: "メニューを見せてください。", vi: "Cho tôi xem thực đơn với." },
-                { jp: "これをお願いします。", vi: "Cho tôi món này." },
-                { jp: "美味しいです。", vi: "Ngon quá." },
-                { jp: "辛いです。", vi: "Cay quá." },
-                { jp: "甘いです。", vi: "Ngọt quá." },
-                { jp: "苦いです。", vi: "Đắng quá." },
-                { jp: "酸っぱいです。", vi: "Chua quá." },
-                { jp: "薄いです。", vi: "Nhạt quá." },
-                { jp: "お勘定をお願いします。", vi: "Tính tiền giúp tôi." },
-                { jp: "お水をください。", vi: "Cho tôi xin nước lọc." },
-                { jp: "おかわりをください。", vi: "Cho tôi thêm một chén/ly nữa." },
-                { jp: "日本料理が大好きです。", vi: "Tôi rất thích món ăn Nhật." },
-                { jp: "乾杯（かんぱい）！", vi: "Cạn ly! / Dzô!" },
-                { jp: "お持ち帰りにしてください。", vi: "Vui lòng cho tôi mang về." },
-                { jp: "箸（はし）の使い方", vi: "Cách dùng đũa" },
-                { jp: "スプーンとフォーク", vi: "Thìa và dĩa (nĩa)" },
-                { jp: "居酒屋（いざかや）に行こう。", vi: "Cùng đi quán nhậu (Izakaya) nào." },
-                { jp: "お勧めは何ですか？", vi: "Món gợi ý (món tủ) của quán là gì?" },
-                { jp: "これは何のお肉ですか？", vi: "Đây là thịt gì vậy?" },
-                { jp: "魚料理がいいです。", vi: "Món cá thì tốt hơn." },
-                { jp: "朝ご飯を食べましたか？", vi: "Bạn đã ăn sáng chưa?" },
-                { jp: "昼ご飯に行きましょう。", vi: "Cùng đi ăn trưa nào." },
-                { jp: "晩ご飯は何にしようか？", vi: "Tối nay ăn gì đây nhỉ?" },
-                { jp: "お腹がいっぱいです。", vi: "Tôi no bụng rồi." },
-                { jp: "アレルギーがあります。", vi: "Tôi bị dị ứng." },
-                { jp: "とても熱いので気をつけて。", vi: "Món này rất nóng nên hãy cẩn thận." }
+                { jp: "お腹が空きました。", ro: "Onaka ga akimashita.", vi: "Tôi đói bụng rồi." },
+                { jp: "喉が渇きました。", ro: "Nodo ga kawakimashita.", vi: "Tôi khát nước rồi." },
+                { jp: "いただきます。", ro: "Itadakimasu.", vi: "Xin mời (nói trước khi ăn)." },
+                { jp: "ごちそうさまでした。", ro: "Gochisousama deshita.", vi: "Cảm ơn vì bữa ăn ngon (nói sau khi ăn)." },
+                { jp: "メニューを見せてください。", ro: "Menyuu wo misete kudasai.", vi: "Cho tôi xem thực đơn với." },
+                { jp: "これをお願いします。", ro: "Kore wo onegaishimasu.", vi: "Cho tôi món này." },
+                { jp: "美味しいです。", ro: "Oishii desu.", vi: "Ngon quá." },
+                { jp: "辛いです。", ro: "Karai desu.", vi: "Cay quá." },
+                { jp: "甘いです。", ro: "Amai desu.", vi: "Ngọt quá." },
+                { jp: "苦いです。", ro: "Nigai desu.", vi: "Đắng quá." },
+                { jp: "酸っぱいです。", ro: "Suppai desu.", vi: "Chua quá." },
+                { jp: "薄いです。", ro: "Usui desu.", vi: "Nhạt quá." },
+                { jp: "お勘定をお願いします。", ro: "Okanjou wo onegaishimasu.", vi: "Tính tiền giúp tôi." },
+                { jp: "お水をください。", ro: "Omizu wo kudasai.", vi: "Cho tôi xin nước lọc." },
+                { jp: "おかわりをください。", ro: "Okawari wo kudasai.", vi: "Cho tôi thêm một chén/ly nữa." },
+                { jp: "日本料理が大好きです。", ro: "Nihon ryouri ga daisuki desu.", vi: "Tôi rất thích món ăn Nhật." },
+                { jp: "乾杯！", ro: "Kanpai!", vi: "Cạn ly! / Dzô!" },
+                { jp: "お持ち帰りにしてください。", ro: "Omochikaeri ni shite kudasai.", vi: "Vui lòng cho tôi mang về." },
+                { jp: "箸の使い方", ro: "Hashi no tsukai kata", vi: "Cách dùng đũa" },
+                { jp: "スプーンとフォーク", ro: "Supūnn to fōku", vi: "Thìa và dĩa (nĩa)" },
+                { jp: "居酒屋に行こう。", ro: "Izakaya ni ikou.", vi: "Cùng đi quán nhậu (Izakaya) nào." },
+                { jp: "お勧めは何ですか？", ro: "Osumume wa nan desu ka?", vi: "Món gợi ý (món tủ) của quán là gì?" },
+                { jp: "これは何のお肉ですか？", ro: "Kore wa nan no oniku desu ka?", vi: "Đây là thịt gì vậy?" },
+                { jp: "魚料理がいいです。", ro: "Sakana ryouri ga ii desu.", vi: "Món cá thì tốt hơn." },
+                { jp: "朝ご飯を食べましたか？", ro: "Asagohan wo tabemashita ka?", vi: "Bạn đã ăn sáng chưa?" },
+                { jp: "昼ご飯に行きましょう。", ro: "Hirugohan ni ikimashou.", vi: "Cùng đi ăn trưa nào." },
+                { jp: "晩ご飯は何にしようか？", ro: "Bangohan wa nan ni shiyou ka?", vi: "Tối nay ăn gì đây nhỉ?" },
+                { jp: "お腹がいっぱいです。", ro: "Onaka ga ippai desu.", vi: "Tôi no bụng rồi." },
+                { jp: "アレルギーがあります。", ro: "Arergī ga arimasu.", vi: "Tôi bị dị ứng." },
+                { jp: "とても熱いので気をつけて。", ro: "Totemo atsui node ki wo tsukete.", vi: "Món này rất nóng nên hãy cẩn thận." }
             ],
             "du-lich": [
-                { jp: "駅はどこですか？", vi: "Nhà ga ở đâu vậy?" },
-                { jp: "切符売り場は đâu ですか？", vi: "Quầy bán vé ở đâu vậy?" },
-                { jp: "ここに行きたいです。", vi: "Tôi muốn đi đến chỗ này." },
-                { jp: "まっすぐ行ってください。", vi: "Hãy đi thẳng." },
-                { jp: "右に曲がってください。", vi: "Hãy rẽ phải." },
-                { jp: "左に曲がってください。", vi: "Hãy rẽ trái." },
-                { jp: "いくらですか？", vi: "Cái này bao nhiêu tiền?" },
-                { jp: "タクシーを呼んでください。", vi: "Hãy gọi taxi giúp tôi." },
-                { jp: "バス停はどこですか？", vi: "Trạm xe buýt ở đâu vậy?" },
-                { jp: "地図を貸してください。", vi: "Cho tôi mượn bản đồ với." },
-                { jp: "写真を撮ってもいいですか？", vi: "Tôi có thể chụp ảnh được không?" },
-                { jp: "ここに泊まります。", vi: "Tôi sẽ trú / ở lại đây." },
-                { jp: "チェックインをお願いします。", vi: "Vui lòng làm thủ tục nhận phòng (check-in)." },
-                { jp: "チェックアウトは何時ですか？", vi: "Mấy giờ thì trả phòng (check-out)?" },
-                { jp: "Wi-Fiのパスワードは何ですか？", vi: "Mật khẩu Wi-Fi là gì vậy?" },
-                { jp: "クレジットカードは使えますか？", vi: "Có dùng được thẻ tín dụng không?" },
-                { jp: "免税（めんぜい）できますか？", vi: "Có được miễn thuế không?" },
-                { jp: "お土産を買いたいです。", vi: "Tôi muốn mua quà lưu niệm." },
-                { jp: "有名な観光地", vi: "Địa điểm tham quan nổi tiếng" },
-                { jp: "富士山に登りたいです。", vi: "Tôi muốn leo núi Phú Sĩ." },
-                { jp: "新幹線（しんかんせん）のチケット", vi: "Vé tàu cao tốc Shinkansen" },
-                { jp: "荷物を預かってください。", vi: "Xin hãy giữ hành lý giúp tôi." },
-                { jp: "パスポートをなくしました！", vi: "Tôi mất hộ chiếu rồi!" },
-                { jp: "道に迷いました。", vi: "Tôi bị lạc đường rồi." },
-                { jp: "近くに銀行はありますか？", vi: "Gần đây có ngân hàng nào không?" },
-                { jp: "地下鉄の路線図", vi: "Bản đồ tuyến tàu điện ngầm" },
-                { jp: "大変素晴らしい景色です。", vi: "Phong cảnh vô cùng tuyệt vời." },
-                { jp: "どの電車に乗ればいいですか？", vi: "Tôi nên lên chuyến tàu nào?" },
-                { jp: "ここからの距離は遠いですか？", vi: "Khoảng cách từ đây có xa không?" },
-                { jp: "楽しい旅行にしてください！", vi: "Chúc bạn có chuyến du lịch vui vẻ!" }
+                { jp: "駅はどこですか？", ro: "Eki wa doko desu ka?", vi: "Nhà ga ở đâu vậy?" },
+                { jp: "切符売り場はどこですか？", ro: "Kippu uriba wa doko desu ka?", vi: "Quầy bán vé ở đâu vậy?" },
+                { jp: "ここに行きたいです。", ro: "Koko ni ikitai desu.", vi: "Tôi muốn đi đến chỗ này." },
+                { jp: "まっすぐ行ってください。", ro: "Massugu itte kudasai.", vi: "Hãy đi thẳng." },
+                { jp: "右に曲gってください。", ro: "Migi ni magatte kudasai.", vi: "Hãy rẽ phải." },
+                { jp: "左に曲がってください。", ro: "Hidari ni magatte kudasai.", vi: "Hãy rẽ trái." },
+                { jp: "いくらですか？", ro: "Ikura desu ka?", vi: "Cái này bao nhiêu tiền?" },
+                { jp: "タクシーを呼んでください。", ro: "Takushī wo yonde kudasai.", vi: "Hãy gọi taxi giúp tôi." },
+                { jp: "バス停はどこですか？", ro: "Basutei wa doko desu ka?", vi: "Trạm xe buýt ở đâu vậy?" },
+                { jp: "地図を貸してください。", ro: "Chizu wo kashite kudasai.", vi: "Cho tôi mượn bản đồ với." },
+                { jp: "写真を撮ってもいいですか？", ro: "Shashin wo totte mo ii desu ka?", vi: "Tôi có thể chụp ảnh được không?" },
+                { jp: "ここに泊まります。", ro: "Koko ni tomarimasu.", vi: "Tôi sẽ trú / ở lại đây." },
+                { jp: "チェックインをお願いします。", ro: "Chekkuin wo onegaishimasu.", vi: "Vui lòng làm thủ tục nhận phòng (check-in)." },
+                { jp: "チェックアウトは何時ですか？", ro: "Chekkuauto wa nanji desu ka?", vi: "Mấy giờ thì trả phòng (check-out)?" },
+                { jp: "Wi-Fiのパスワードは何ですか？", ro: "Waifai no pasuwādo wa nan desu ka?", vi: "Mật khẩu Wi-Fi là gì vậy?" },
+                { jp: "クレジットカードは使えますか？", ro: "Kurejittokādo wa tsakaemasu ka?", vi: "Có dùng được thẻ tín dụng không?" },
+                { jp: "免税できますか？", ro: "Menzei dekimasu ka?", vi: "Có được miễn thuế không?" },
+                { jp: "お土産を買いたいです。", ro: "Omiyage wo kaitai desu.", vi: "Tôi muốn mua quà lưu niệm." },
+                { jp: "有名な観光地", ro: "Yuumei na kankouchi", vi: "Địa điểm tham quan nổi tiếng" },
+                { jp: "富士山に登りたいです。", ro: "Fujisan ni noboritai desu.", vi: "Tôi muốn leo núi Phú Sĩ." },
+                { jp: "新幹線のチケット", ro: "Shinkansen no chiketto", vi: "Vé tàu cao tốc Shinkansen" },
+                { jp: "荷物を預かってください。", ro: "Nimotsu wo azukatte kudasai.", vi: "Xin hãy giữ hành lý giúp tôi." },
+                { jp: "パスポートをなくしました！", ro: "Pasupōto wo nakushimashita!", vi: "Tôi mất hộ chiếu rồi!" },
+                { jp: "道に迷いました。", ro: "Michi ni mayoimashita.", vi: "Tôi bị lạc đường rồi." },
+                { jp: "近くに銀行はありますか？", ro: "Chikaku ni ginkou wa arimasu ka?", vi: "Gần đây có ngân hàng nào không?" },
+                { jp: "地下鉄の路線図", ro: "Chikatetsu no rosenzu", vi: "Bản đồ tuyến tàu điện ngầm" },
+                { jp: "大変素晴らしい景色です。", ro: "Taiben subarashii keshiki desu.", vi: "Phong cảnh vô cùng tuyệt vời." },
+                { jp: "どの電車に乗ればいいですか？", ro: "Dono densha ni noreba ii desu ka?", vi: "Tôi nên lên chuyến tàu nào?" },
+                { jp: "ここからの距離は遠いですか？", ro: "Koko kara no kyori wa tooi desu ka?", vi: "Khoảng cách từ đây có xa không?" },
+                { jp: "楽しい旅行にしてください！", ro: "Tanoshii ryokou ni shite kudasai!", vi: "Chúc bạn có chuyến du lịch vui vẻ!" }
             ],
             "trang-phuc": [
-                { jp: "服を買いに行きます。", vi: "Tôi đi mua quần áo." },
-                { jp: "試着してもいいですか？", vi: "Tôi mặc thử có được không?" },
-                { jp: "サイズが合いません。", vi: "Kích cỡ không vừa." },
-                { jp: "もっと大きいサイズはありますか？", vi: "Có kích cỡ lớn hơn không?" },
-                { jp: "もっと小さいサイズはありますか？", vi: "Có kích cỡ nhỏ hơn không?" },
-                { jp: "他の色はありますか？", vi: "Có màu sắc khác không?" },
-                { jp: "白いシャツを着ています。", vi: "Tôi đang mặc chiếc áo sơ mi trắng." },
-                { jp: "黒いズボンをはく。", vi: "Mặc (xỏ) quần màu đen." },
-                { jp: "靴を脱いでください。", vi: "Vui lòng cởi giày ra." },
-                { jp: "ネクタイを締める。", vi: "Thắt cà vạt." },
-                { jp: "この帽子はかっこいいですね。", vi: "Chiếc mũ này trông ngầu/đẹp trai nhỉ." },
-                { jp: "日本の着物（きもの）", vi: "Trang phục Kimono của Nhật Bản" },
-                { jp: "上着（うわぎ）を羽織る。", vi: "Khoác áo khoác ngoài." },
-                { jp: "冬はコートが必要です。", vi: "Mùa đông thì cần áo măng tô/áo khoác dày." },
-                { jp: "ハンカチを持っていますか？", vi: "Bạn có mang theo khăn tay không?" },
-                { jp: "お気に入りのワンピース", vi: "Chiếc váy đầm liền thân yêu thích" },
-                { jp: "ジーンズがとても似合っています。", vi: "Bạn mặc quần jean rất hợp đấy." },
-                { jp: "眼鏡（めがね）をかける。", vi: "Đeo kính mắt." },
-                { jp: "腕時計（うdeどけい）の修理", vi: "Sửa chữa đồng hồ đeo tay" },
-                { jp: "新しい靴を買いました。", vi: "Tôi đã mua một đôi giày mới." },
-                { jp: "制服（せいふく）を着用する。", vi: "Mặc đồng phục." },
-                { jp: "作業着（さぎょうぎ）に着替える。", vi: "Thay sang quần áo bảo hộ lao động." },
-                { jp: "安全靴（あんぜんぐつ）をはく。", vi: "Đi giày bảo hộ." },
-                { jp: "ベルトが緩いです。", vi: "Thắt lưng bị lỏng." },
-                { jp: "派手（はで）な色ですね。", vi: "Màu sắc sặc sỡ loè loẹt nhỉ." },
-                { jp: "地味（じみ）なデザイン", vi: "Thiết kế giản dị/mộc mạc" },
-                { jp: "素材は綿（めん）100%です。", vi: "Chất liệu là 100% cotton (bông)." },
-                { jp: "洗濯（せんたく）の仕方が難しい。", vi: "Cách giặt giũ đồ này rất khó." },
-                { jp: "クリーニングに出す。", vi: "Mang đồ đi giặt là (giặt khô)." },
-                { jp: "衣替え（ころもがえ）の季節", vi: "Mùa thay đổi trang phục theo thời tiết" }
+                { jp: "服を買いに行きます。", ro: "Fuku wo kai ni ikimasu.", vi: "Tôi đi mua quần áo." },
+                { jp: "試着してもいいですか？", ro: "Shichaku shite mo ii desu ka?", vi: "Tôi mặc thử có được không?" },
+                { jp: "サイズが合いません。", ro: "Saizu ga aimasen.", vi: "Kích cỡ không vừa." },
+                { jp: "もっと大きいサイズはありますか？", ro: "Motto ookii saizu wa arimasu ka?", vi: "Có kích cỡ lớn hơn không?" },
+                { jp: "もっと小さいサイズはありますか？", ro: "Motto chiisai saizu wa arimasu ka?", vi: "Có kích cỡ nhỏ hơn không?" },
+                { jp: "他の色はありますか？", ro: "Hoka no iro wa arimasu ka?", vi: "Có màu sắc khác không?" },
+                { jp: "白いシャツを着ています。", ro: "Shiroi shatsu wo kite imasu.", vi: "Tôi đang mặc chiếc áo sơ mi trắng." },
+                { jp: "黒いズボンをはく。", ro: "Kuroi zubon wo haku.", vi: "Mặc (xỏ) quần màu đen." },
+                { jp: "靴を脱いでください。", ro: "Kutsu wo nuide kudasai.", vi: "Vui lòng cởi giày ra." },
+                { jp: "ネクタイを締める。", ro: "Nekutai wo shimeru.", vi: "Thắt cà vạt." },
+                { jp: "この帽子はかっこいいですね。", ro: "Kono boushi wa kakkoii desu ne.", vi: "Chiếc mũ này trông ngầu/đẹp trai nhỉ." },
+                { jp: "日本の着物", ro: "Nihon no kimono", vi: "Trang phục Kimono của Nhật Bản" },
+                { jp: "上着を羽織る。", ro: "Uwagi wo haoru.", vi: "Khoác áo khoác ngoài." },
+                { jp: "冬はコートが必要です。", ro: "Fuyu wa kōto ga hitsuyou desu.", vi: "Mùa đông thì cần áo măng tô/áo khoác dày." },
+                { jp: "ハンカチを持っていますか？", ro: "Hankachi wo motte imasu ka?", vi: "Bạn có mang theo khăn tay không?" },
+                { jp: "お気に入りのワンピース", vi: "Oki ni iri no wanpīsu.", ro: "Chiếc váy đầm liền thân yêu thích" },
+                { jp: "ジーンズがとても似合っています。", ro: "Jīnzu ga totemo niatte imasu.", vi: "Bạn mặc quần jean rất hợp đấy." },
+                { jp: "眼鏡をかける。", ro: "Megane wo kakeru.", vi: "Đeo kính mắt." },
+                { jp: "腕時計の修理", ro: "Udedokei no shuuri", vi: "Sửa chữa đồng hồ đeo tay" },
+                { jp: "新しい靴を買いました。", ro: "Atarashii kutsu wo kaimashita.", vi: "Tôi đã mua một đôi giày mới." },
+                { jp: "制服を着用する。", ro: "Seifuku wo chakuyou suru.", vi: "Mặc đồng phục." },
+                { jp: "作業着に着替える。", ro: "Sanyougi ni kigaeru.", vi: "Thay sang quần áo bảo hộ lao động." },
+                { jp: "安全靴をはく。", ro: "Anzengutsu wo haku.", vi: "Đi giày bảo hộ." },
+                { jp: "ベルトが緩いです。", ro: "Beruto ga yurui desu.", vi: "Thắt lưng bị lỏng." },
+                { jp: "派手な色ですね。", ro: "Hade na iro desu ne.", vi: "Màu sắc sặc sỡ loè loẹt nhỉ." },
+                { jp: "地味なデザイン", ro: "Jimi na dezain", vi: "Thiết kế giản dị/mộc mạc" },
+                { jp: "素材は綿100%です。", ro: "Sozai wa men hyaku-pāsento desu.", vi: "Chất liệu là 100% cotton (bông)." },
+                { jp: "洗濯の仕方が難しい。", ro: "Sentaku no shikata ga muzukashii.", vi: "Cách giặt giũ đồ này rất khó." },
+                { jp: "クリーニングに出す。", ro: "Kurīningu ni dasu.", vi: "Mang đồ đi giặt là (giặt khô)." },
+                { jp: "衣替えの季節", ro: "Koromogae no kisetsu", vi: "Mùa thay đổi trang phục theo thời tiết" }
             ]
         };
 
-        // Hàm xử lý hiển thị câu hỏi ngẫu nhiên dựa theo chủ đề đã chọn
+        // Hàm hiển thị ngẫu nhiên 5 câu hỏi
         function generateQuestions() {
             const container = document.getElementById('quiz-list-container');
             const selectedTopic = document.getElementById('topic-select').value;
-            container.innerHTML = ''; // Clear giao diện cũ
+            container.innerHTML = ''; 
 
             let pool = [];
 
-            // Gom dữ liệu dựa theo lựa chọn lọc
             if (selectedTopic === 'all') {
                 for (let key in database) {
                     database[key].forEach(item => {
@@ -472,13 +496,9 @@
                 });
             }
 
-            // Xáo trộn mảng câu hỏi
             const shuffled = [...pool].sort(() => 0.5 - Math.random());
-            
-            // Cắt lấy 5 câu đầu tiên
             const selectedQuestions = shuffled.slice(0, 5);
 
-            // Render giao diện thẻ
             selectedQuestions.forEach(item => {
                 const card = document.createElement('div');
                 card.className = 'quiz-card';
@@ -487,6 +507,7 @@
                     <div class="card-content">
                         <span class="tag">${item.topicName}</span>
                         <div class="japanese-text">${item.jp}</div>
+                        <div class="romaji-text">[ ${item.ro} ]</div>
                         <div class="meaning-text">${item.vi}</div>
                     </div>
                     <button class="btn-audio" onclick="speak('${item.jp}')" title="Nghe phát âm">🔊</button>
@@ -507,15 +528,18 @@
             return labels[key] || "Khác";
         }
 
+        // Tính năng đọc có tích hợp tốc độ tùy chọn
         function speak(text) {
             if ('speechSynthesis' in window) {
                 window.speechSynthesis.cancel(); 
                 
                 const cleanText = text.split(" / ")[0];
-                
                 const utterance = new SpeechSynthesisUtterance(cleanText);
                 utterance.lang = 'ja-JP'; 
-                utterance.rate = 0.82; 
+                
+                // Lấy tốc độ từ thẻ Select động
+                const speedValue = document.getElementById('speed-select').value;
+                utterance.rate = parseFloat(speedValue); 
                 
                 window.speechSynthesis.speak(utterance);
             } else {
