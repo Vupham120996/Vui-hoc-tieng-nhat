@@ -13,6 +13,8 @@
             --text-main: #2c3e50;
             --text-sub: #7f8c8d;
             --text-romaji: #2980b9;
+            --chat-a: #e8f4fd;
+            --chat-b: #eafaf1;
         }
 
         body {
@@ -125,14 +127,91 @@
             transition: transform 0.2s, box-shadow 0.2s;
         }
 
-        .quiz-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 15px rgba(0,0,0,0.08);
+        /* Giao diện kịch bản Đối Thoại */
+        .dialogue-wrapper {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.04);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
         }
 
-        .card-content {
-            flex: 1;
-            padding-right: 15px;
+        .chat-bubble {
+            padding: 15px;
+            border-radius: 8px;
+            max-width: 85%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+        }
+
+        .chat-a {
+            background-color: var(--chat-a);
+            align-self: flex-start;
+            border-left: 4px solid #2980b9;
+        }
+
+        .chat-b {
+            background-color: var(--chat-b);
+            align-self: flex-end;
+            border-right: 4px solid #2ecc71;
+            flex-direction: row-reverse;
+        }
+
+        .speaker-name {
+            font-size: 0.8rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+            color: #555;
+        }
+
+        .japanese-text {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: #1a202c;
+            margin-bottom: 2px;
+            line-height: 1.3;
+        }
+
+        .romaji-text {
+            font-size: 0.95rem;
+            color: var(--text-romaji);
+            font-style: italic;
+            margin-bottom: 6px;
+        }
+
+        .meaning-text {
+            font-size: 1.05rem;
+            color: var(--text-main);
+            border-top: 1px dashed rgba(0,0,0,0.06);
+            padding-top: 4px;
+        }
+
+        .btn-audio {
+            background-color: #f7fafc;
+            border: 1px solid #cbd5e0;
+            color: var(--text-main);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+
+        .btn-audio:hover {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: white;
         }
 
         .tag {
@@ -144,51 +223,6 @@
             border-radius: 4px;
             margin-bottom: 8px;
             font-weight: 600;
-        }
-
-        .japanese-text {
-            font-size: 1.4rem;
-            font-weight: 700;
-            color: #1a202c;
-            margin-bottom: 2px;
-            line-height: 1.3;
-        }
-
-        .romaji-text {
-            font-size: 0.95rem;
-            color: var(--text-romaji);
-            font-style: italic;
-            margin-bottom: 8px;
-        }
-
-        .meaning-text {
-            font-size: 1.05rem;
-            color: var(--text-main);
-            border-top: 1px dashed #edf2f7;
-            padding-top: 6px;
-        }
-
-        .btn-audio {
-            background-color: #f7fafc;
-            border: 1px solid #cbd5e0;
-            color: var(--text-main);
-            width: 45px;
-            height: 45px;
-            border-radius: 50%;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.2rem;
-            transition: all 0.2s;
-            flex-shrink: 0;
-        }
-
-        .btn-audio:hover {
-            background-color: var(--primary-color);
-            border-color: var(--primary-color);
-            color: white;
-            box-shadow: 0 4px 10px rgba(217, 83, 79, 0.3);
         }
 
         /* Nút đổi câu hỏi */
@@ -248,7 +282,8 @@
             <div class="config-group">
                 <div class="config-label">Chủ đề học tập:</div>
                 <select id="topic-select" onchange="generateQuestions()">
-                    <option value="all">-- Ngẫu nhiên tất cả --</option>
+                    <option value="all">-- Ngẫu nhiên tất cả câu lẻ --</option>
+                    <option value="doi-thoai">★ Chủ đề: Đối thoại trực quan (Ăn khớp nội dung)</option>
                     <option value="chao-hoi">Chào hỏi - Giao tiếp</option>
                     <option value="tu-dong-hoa">Điện tự động hóa</option>
                     <option value="an-uong">Ăn uống</option>
@@ -267,12 +302,12 @@
             </div>
         </div>
 
-        <!-- Vùng hiển thị 5 câu hỏi -->
-        <div class="quiz-list" id="quiz-list-container"></div>
+        <!-- Vùng hiển thị câu hỏi / hội thoại -->
+        <div id="quiz-list-container"></div>
 
         <!-- Nút thao tác -->
         <div class="action-section">
-            <button class="btn-refresh" onclick="generateQuestions()">Đổi 5 Câu Khác ↻</button>
+            <button class="btn-refresh" onclick="generateQuestions()">Đổi Nội Dung Khác ↻</button>
         </div>
     </div>
 
@@ -282,7 +317,7 @@
     </footer>
 
     <script>
-        // KHO DỮ LIỆU CHUẨN ĐÃ BỔ SUNG PHIÊN ÂM (ROMAJI)
+        // KHO DỮ LIỆU CÂU ĐƠN LẺ
         const database = {
             "chao-hoi": [
                 { jp: "はじめまして。", ro: "Hajimemashite.", vi: "Rất vui được gặp bạn (lần đầu tiên)." },
@@ -323,7 +358,7 @@
                 { jp: "センサーが反応していません。", ro: "Sensā ga hannou shite imasen.", vi: "Cảm biến không phản hồi." },
                 { jp: "インバータの周波数を設定する。", ro: "Inbāta no shuuhasuu wo settei suru.", vi: "Cài đặt tần số cho biến tần." },
                 { jp: "非常停止ボタンを押してください！", ro: "Hijou teishi botan wo oshite kudasai!", vi: "Hãy nhấn nút dừng khẩn cấp!" },
-                { jp: "電気回路図をチェックしてください。", ro: "Denki kaarozru wo chekku shite kudasai.", vi: "Hãy kiểm tra sơ đồ mạch điện." },
+                { jp: "電気回路図をチェックしてください。", ro: "Denki k回路図 wo chekku shite kudasai.", vi: "Hãy kiểm tra sơ đồ mạch điện." },
                 { jp: "サーボモーターの調整が必要です。", ro: "Sābomōtā no chousei ga hitsuyou desu.", vi: "Cần phải điều chỉnh động cơ servo." },
                 { jp: "通信エラーが発生しました。", ro: "Tsuushin erā ga hacsei shimashita.", vi: "Đã xảy ra lỗi giao tiếp/truyền thông." },
                 { jp: "配線が緩んでいます。", ro: "Haisen ga yurunde imasu.", vi: "Dây dẫn bị lỏng." },
@@ -336,7 +371,7 @@
                 { jp: "主電源を切ってください。", ro: "Shudengen wo kitte kudasai.", vi: "Hãy tắt nguồn điện chính." },
                 { jp: "漏電遮断器がトリップした。", ro: "Rouden shadanki ga torippu shita.", vi: "Aptomat chống rò đã bị nhảy (trip)." },
                 { jp: "三相誘導電動機", ro: "Sansou yuudou dendouki", vi: "Động cơ không đồng bộ 3 pha" },
-                { jp: "電圧と電流を測定する。", ro: "電圧 to denryuu wo sokutei suru.", vi: "Đo điện áp và dòng điện." },
+                { jp: "電圧と電流を測定する。", ro: "Denatsu to denryuu wo sokutei suru.", vi: "Đo điện áp và dòng điện." },
                 { jp: "テスターを貸してください。", ro: "Tesutā wo kashite kudasai.", vi: "Cho tôi mượn đồng hồ vạn năng (vôm kế)." },
                 { jp: "回路の短絡（ショート）に注意。", ro: "Kairo no tankaku (shōto) ni chuui.", vi: "Chú ý hiện tượng ngắn mạch (chập điện)." },
                 { jp: "アース（接地）を接続する。", ro: "Āsu (secchi) wo setsuzoku suru.", vi: "Đấu dây nối đất (tiếp địa)." },
@@ -361,7 +396,7 @@
                 { jp: "絶縁抵抗を測定してください。", ro: "Zetsuen teikou wo sokutei shite kudasai.", vi: "Hãy đo điện trở cách điện." },
                 { jp: "端子台のネジを締める。", ro: "Tanshidai no neji wo shimeru.", vi: "Vặn chặt ốc ở cầu đấu (hộp nối)." },
                 { jp: "過負荷保護（サーマルリレー）", ro: "Kafuka hogo (Sāmaru rirē)", vi: "Bảo vệ quá tải (rơ-le nhiệt)" },
-                { jp: "アナログ信号のデバッグ", ro: "Anarogu shingou no debaggu", vi: "Sửa lỗi (debug) tín hiệu analog" },
+                { jp: "アナログ信号 của debug", ro: "Anarogu shingou no debaggu", vi: "Sửa lỗi (debug) tín hiệu analog" },
                 { jp: "配線ダクト内にきれいに収める。", ro: "Haisen dakuto nai ni kirei ni osameru.", vi: "Gom dây gọn gàng vào trong máng cáp." },
                 { jp: "結線ミスがあります。", ro: "Kessen misu ga arimasu.", vi: "Có lỗi đấu nối sai dây." },
                 { jp: "定格電圧を確認してください。", ro: "Teikaku denatsu wo kakunin shite kudasai.", vi: "Hãy xác nhận điện áp định mức." },
@@ -373,7 +408,7 @@
                 { jp: "試運転（テストラン）を行う。", ro: "Shiunten (tesutoran) wo okonau.", vi: "Tiến hành chạy thử nghiệm (commissioning)." },
                 { jp: "メンテナンス周期の確認", ro: "Mentenansu shuuki no kakunin", vi: "Kiểm tra chu kỳ bảo dưỡng." },
                 { jp: "ファームウェアを更新する。", ro: "Fāmuwea wo koushin suru.", vi: "Cập nhật phần mềm hệ thống (firmware)." },
-                { jp: "防塵防滴仕様のケース", ro: "Boujin bouteki shiyou no kēsu", vi: "Vỏ tủ tiêu chuẩn chống bụi chống nước" },
+                { jp: "防塵防滴仕様 của hộp", ro: "Boujin bouteki shiyou no kēsu", vi: "Vỏ tủ tiêu chuẩn chống bụi chống nước" },
                 { jp: "仕様書を読んでください。", ro: "Shiyousho wo yonde kudasai.", vi: "Hãy đọc bảng thông số kỹ thuật." },
                 { jp: "稼働率を向上させる。", ro: "Kadouritsu wo koujou saseru.", vi: "Nâng cao hiệu suất/tỷ lệ hoạt động." },
                 { jp: "システムが正常に起動しました。", ro: "Shisutemu ga seijou ni kidou shimashita.", vi: "Hệ thống đã khởi động bình thường." }
@@ -415,7 +450,7 @@
                 { jp: "切符売り場はどこですか？", ro: "Kippu uriba wa doko desu ka?", vi: "Quầy bán vé ở đâu vậy?" },
                 { jp: "ここに行きたいです。", ro: "Koko ni ikitai desu.", vi: "Tôi muốn đi đến chỗ này." },
                 { jp: "まっすぐ行ってください。", ro: "Massugu itte kudasai.", vi: "Hãy đi thẳng." },
-                { jp: "右に曲gってください。", ro: "Migi ni magatte kudasai.", vi: "Hãy rẽ phải." },
+                { jp: "右に曲がってください。", ro: "Migi ni magatte kudasai.", vi: "Hãy rẽ phải." },
                 { jp: "左に曲がってください。", ro: "Hidari ni magatte kudasai.", vi: "Hãy rẽ trái." },
                 { jp: "いくらですか？", ro: "Ikura desu ka?", vi: "Cái này bao nhiêu tiền?" },
                 { jp: "タクシーを呼んでください。", ro: "Takushī wo yonde kudasai.", vi: "Hãy gọi taxi giúp tôi." },
@@ -431,7 +466,7 @@
                 { jp: "お土産を買いたいです。", ro: "Omiyage wo kaitai desu.", vi: "Tôi muốn mua quà lưu niệm." },
                 { jp: "有名な観光地", ro: "Yuumei na kankouchi", vi: "Địa điểm tham quan nổi tiếng" },
                 { jp: "富士山に登りたいです。", ro: "Fujisan ni noboritai desu.", vi: "Tôi muốn leo núi Phú Sĩ." },
-                { jp: "新幹線のチケット", ro: "Shinkansen no chiketto", vi: "Vé tàu cao tốc Shinkansen" },
+                { jp: "新幹線線のチケット", ro: "Shinkansen no chiketto", vi: "Vé tàu cao tốc Shinkansen" },
                 { jp: "荷物を預かってください。", ro: "Nimotsu wo azukatte kudasai.", vi: "Xin hãy giữ hành lý giúp tôi." },
                 { jp: "パスポートをなくしました！", ro: "Pasupōto wo nakushimashita!", vi: "Tôi mất hộ chiếu rồi!" },
                 { jp: "道に迷いました。", ro: "Michi ni mayoimashita.", vi: "Tôi bị lạc đường rồi." },
@@ -469,21 +504,147 @@
                 { jp: "ベルトが緩いです。", ro: "Beruto ga yurui desu.", vi: "Thắt lưng bị lỏng." },
                 { jp: "派手な色ですね。", ro: "Hade na iro desu ne.", vi: "Màu sắc sặc sỡ loè loẹt nhỉ." },
                 { jp: "地味なデザイン", ro: "Jimi na dezain", vi: "Thiết kế giản dị/mộc mạc" },
-                { jp: "素材は綿100%です。", ro: "Sozai wa men hyaku-pāsento desu.", vi: "Chất liệu là 100% cotton (bông)." },
+                { jp: "素材 là 100% cotton", ro: "Sozai wa men hyaku-pāsento desu.", vi: "Chất liệu là 100% cotton (bông)." },
                 { jp: "洗濯の仕方が難しい。", ro: "Sentaku no shikata ga muzukashii.", vi: "Cách giặt giũ đồ này rất khó." },
                 { jp: "クリーニングに出す。", ro: "Kurīningu ni dasu.", vi: "Mang đồ đi giặt là (giặt khô)." },
                 { jp: "衣替えの季節", ro: "Koromogae no kisetsu", vi: "Mùa thay đổi trang phục theo thời tiết" }
             ]
         };
 
-        // Hàm hiển thị ngẫu nhiên 5 câu hỏi
+        // KHO DỮ LIỆU ĐỐI THOẠI LOGIC ĂN KHỚP (15 CẶP THOẠI BIẾN ĐỔI LINH HOẠT)
+        const dialogueDatabase = [
+            // Giao tiếp / Chào hỏi
+            {
+                tag: "Giao tiếp",
+                q: { jp: "お名前は何ですか？", ro: "O-namae wa nan desu ka?", vi: "Tên bạn là gì vậy?" },
+                a: { jp: "私はヴーと申します。どうぞよろしくお願いします。", ro: "Watashi wa Vuu to mōshimasu. Douzo yoroshiku onegaishimasu.", vi: "Tôi tên là Vũ. Rất mong nhận được sự giúp đỡ." }
+            },
+            {
+                tag: "Giao tiếp",
+                q: { jp: "お元気ですか？", ro: "O-genki desu ka?", vi: "Bạn có khỏe không?" },
+                a: { jp: "おかげさまで元気です。ありがとうございます。", ro: "Okagesama de genki desu. Arigatou gozaimasu.", vi: "Nhờ trời tôi khỏe. Xin cảm ơn bạn." }
+            },
+            {
+                tag: "Giao tiếp",
+                q: { jp: "どこから来ましたか？", ro: "Doko kara kimashita ka?", vi: "Bạn từ đâu đến thế?" },
+                a: { jp: "ベトナムから来ました。", ro: "Betonamu kara kimashita.", vi: "Tôi đến từ Việt Nam." }
+            },
+            // Điện tự động hóa
+            {
+                tag: "Tự động hóa",
+                q: { jp: "自動運転を開始します。制御盤の電源を入れてください。", ro: "Jidou unten wo kaishi shimasu. Seigyoban no dengen wo irete kudasai.", vi: "Bắt đầu vận hành tự động. Hãy bật nguồn tủ điều khiển giúp tôi." },
+                a: { jp: "はい、分かりました。主電源を入れます。", ro: "Hai, wakarimashita. Shudengen wo iremasu.", vi: "Vâng, tôi rõ rồi. Tôi bật nguồn chính đây." }
+            },
+            {
+                tag: "Tự động hóa",
+                q: { jp: "センサーが反応していません。故障ですか？", ro: "Sensā ga hannou shite imasen. Koshou desu ka?", vi: "Cảm biến không có phản hồi gì cả. Bị hỏng rồi à?" },
+                a: { jp: "配線が緩んでいますね。今チェックします。", ro: "Haisen ga yurunde imasu ne. Ima chekku shimasu.", vi: "À, dây dẫn đang bị lỏng đây này. Để tôi kiểm tra ngay." }
+            },
+            {
+                tag: "Tự động hóa",
+                q: { jp: "タッチパネルの感度がいいですね。PLCのプログラムを確認します。", ro: "Tacchipaneru no kando ga ii desu ne. Pī-āru-shī no purogramu wo kakunin shimasu.", vi: "Màn hình cảm ứng này nhạy tốt ghê. Để tôi check lại chương trình PLC xem." },
+                a: { jp: "お疲れ様でした。不具合があればパラメータを初期化してください。", ro: "Otsukaresama deshita. Fuguai ga areba paramēta wo shokika shiu kudasai.", vi: "Anh vất vả rồi. Nếu có lỗi phát sinh thì khởi tạo lại (reset) tham số nhé." }
+            },
+            // Ăn uống
+            {
+                tag: "Ăn uống",
+                q: { jp: "お腹が空きましたね。昼ご飯に行きましょう。", ro: "Onaka ga akimashita ne. Hirugohan ni ikimashou.", vi: "Đói bụng quá nhỉ. Cùng đi ăn trưa thôi nào." },
+                a: { jp: "いいですね！メニューを見せてください。", ro: "Ii desu ne! Menyuu wo misete kudasai.", vi: "Được đấy chứ! Cho tôi xem menu trước nào." }
+            },
+            {
+                tag: "Ăn uống",
+                q: { jp: "お勧めは何ですか？これは何のお肉ですか？", ro: "Osumume wa nan desu ka? Kore wa nan no oniku desu ka?", vi: "Món tủ của quán là gì thế? Mà đây là thịt gì vậy?" },
+                a: { jp: "日本料理のすき焼きです。とても美味しいです。", ro: "Nihon ryouri no Sukiyaki desu. Totemo oishii desu.", vi: "Là món lẩu bò Sukiyaki của Nhật Bản đấy. Ngon lắm." }
+            },
+            {
+                tag: "Ăn uống",
+                q: { jp: "この料理は辛いです。お水をください。", ro: "Kono ryouri wa karai desu. Omizu wo kudasai.", vi: "Món này cay quá đi mất. Cho tôi xin cốc nước lọc với." },
+                a: { jp: "はい、どうぞ。お腹がいっぱいになりましたか？", ro: "Hai, douzo. Onaka ga ippai ni narimashita ka?", vi: "Vâng, nước của bạn đây. Bạn đã no bụng chưa?" }
+            },
+            // Du lịch
+            {
+                tag: "Du lịch",
+                q: { jp: "すみません、駅はどこですか？道に迷いました。", ro: "Sumimasen, eki wa doko desu ka? Michi ni mayoimashita.", vi: "Xin hỏi, nhà ga ở đâu thế ạ? Tôi bị lạc đường mất rồi." },
+                a: { jp: "まっすぐ行ってください。右に曲がると駅があります。", ro: "Massugu itte kudasai. Migi ni magaru to eki ga arimasu.", vi: "Cứ đi thẳng đường này nhé. Rẽ phải là thấy nhà ga ngay." }
+            },
+            {
+                tag: "Du lịch",
+                q: { jp: "Wi-Fiのパスワードは何ですか？クレジットカードは使えますか？", ro: "Waifai no pasuwādo wa nan desu ka? Kurejittokādo wa tsakaemasu ka?", vi: "Mật khẩu Wi-Fi là gì vậy ạ? Ở đây có dùng được thẻ tín dụng không?" },
+                a: { jp: "はい,使えますよ。パスワードはここに書いてあります。", ro: "Hai, tsakaemasu yo. Pasuwādo wa koko ni kaite arimasu.", vi: "Vâng, dùng thẻ được ạ. Còn mật khẩu Wi-Fi được ghi ở chỗ này." }
+            },
+            {
+                tag: "Du lịch",
+                q: { jp: "富士山に登りたいです。ここからの距離は遠いですか？", ro: "Fujisan ni noboritai desu. Koko kara no kyori wa tooi desu ka?", vi: "Tôi muốn leo núi Phú Sĩ quá. Khoảng cách từ đây đến đó có xa không?" },
+                a: { jp: "ちょっと遠いですね。新幹線のチケットを買ったほうがいいです。", ro: "Hơi xa đấy nhé. Bạn nên mua vé tàu cao tốc Shinkansen mà đi." }
+            },
+            // Trang phục
+            {
+                tag: "Trang phục",
+                q: { jp: "作業着に着替えて、安全靴をはいてください。", ro: "Sagyougi ni kigaete, anzengutsu wo haite kudasai.", vi: "Hãy thay sang quần áo bảo hộ lao động và đi giày bảo hộ vào nhé." },
+                a: { jp: "はい、分かりました。制服を着用します。", ro: "Hai, wakarimashita. Seifuku wo chakuyou suru.", vi: "Vâng tôi rõ rồi. Tôi sẽ mặc đồng phục đầy đủ." }
+            },
+            {
+                tag: "Trang phục",
+                q: { jp: "服を買いに行きます。試着してもいいですか？", ro: "Fuku wo kai ni ikimasu. Shichaku shite mo ii desu ka?", vi: "Tôi đi mua quần áo đây. Món này tôi mặc thử được không?" },
+                a: { jp: "はい、どうぞ。サイズが合わなければ、他の色もありますよ。", ro: "Hai, douzo. Saizu ga awanake reba, hoka no iro mo arimasu yo.", vi: "Vâng xin mời. Nếu kích cỡ không vừa thì vẫn còn màu khác nữa đấy." }
+            },
+            {
+                tag: "Trang phục",
+                q: { jp: "その白いシャツを着ている人は誰ですか？", ro: "Sono shiroi shatsu wo kite iru hito wa dare desu ka?", vi: "Người đang mặc chiếc áo sơ mi trắng kia là ai thế?" },
+                a: { jp: "あの人はエンジニアのヴーさんです。眼鏡をかけています。", ro: "Ano hito wa enjinira no Vuu-san desu. Megane wo kakete imasu.", vi: "Người đó là kỹ sư Vũ đấy. Anh ấy có đeo kính mắt." }
+            }
+        ];
+
+        // Hàm xử lý hiển thị nội dung chính
         function generateQuestions() {
             const container = document.getElementById('quiz-list-container');
             const selectedTopic = document.getElementById('topic-select').value;
-            container.innerHTML = ''; 
+            container.innerHTML = ''; // Reset khung hiển thị
 
+            // TRƯỜNG HỢP: CHỌN CHỦ ĐỀ ĐỐI THOẠI
+            if (selectedTopic === 'doi-thoai') {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'dialogue-wrapper';
+                
+                // Trộn ngẫu nhiên các cặp thoại và lấy ra 3 cặp ngẫu nhiên
+                const shuffledDialogues = [...dialogueDatabase].sort(() => 0.5 - Math.random()).slice(0, 3);
+                
+                shuffledDialogues.forEach((chat, index) => {
+                    const block = document.createElement('div');
+                    block.style.display = 'contents';
+                    
+                    block.innerHTML = `
+                        <div class="tag" style="align-self:flex-start; margin-top:10px;">Ngữ cảnh: ${chat.tag} (Cặp ${index+1})</div>
+                        <!-- Người A thoại -->
+                        <div class="chat-bubble chat-a">
+                            <div>
+                                <div class="speaker-name">👤 Người A (Hỏi / Đề xuất):</div>
+                                <div class="japanese-text">${chat.q.jp}</div>
+                                <div class="romaji-text">[ ${chat.q.ro} ]</div>
+                                <div class="meaning-text">${chat.q.vi}</div>
+                            </div>
+                            <button class="btn-audio" onclick="speak('${chat.q.jp}')">🔊</button>
+                        </div>
+                        <!-- Người B đáp lại ăn khớp ý nghĩa -->
+                        <div class="chat-bubble chat-b">
+                            <div>
+                                <div class="speaker-name" style="text-align: right;">👤 Người B (Trả lời / Phản hồi):</div>
+                                <div class="japanese-text">${chat.a.jp}</div>
+                                <div class="romaji-text">[ ${chat.a.ro} ]</div>
+                                <div class="meaning-text">${chat.a.vi}</div>
+                            </div>
+                            <button class="btn-audio" onclick="speak('${chat.a.jp}')">🔊</button>
+                        </div>
+                    `;
+                    wrapper.appendChild(block);
+                });
+                
+                container.appendChild(wrapper);
+                return;
+            }
+
+            // TRƯỜNG HỢP: HỌC CÂU LẺ (NHƯ CŨ)
             let pool = [];
-
             if (selectedTopic === 'all') {
                 for (let key in database) {
                     database[key].forEach(item => {
@@ -512,7 +673,6 @@
                     </div>
                     <button class="btn-audio" onclick="speak('${item.jp}')" title="Nghe phát âm">🔊</button>
                 `;
-                
                 container.appendChild(card);
             });
         }
@@ -528,7 +688,6 @@
             return labels[key] || "Khác";
         }
 
-        // Tính năng đọc có tích hợp tốc độ tùy chọn
         function speak(text) {
             if ('speechSynthesis' in window) {
                 window.speechSynthesis.cancel(); 
@@ -537,7 +696,6 @@
                 const utterance = new SpeechSynthesisUtterance(cleanText);
                 utterance.lang = 'ja-JP'; 
                 
-                // Lấy tốc độ từ thẻ Select động
                 const speedValue = document.getElementById('speed-select').value;
                 utterance.rate = parseFloat(speedValue); 
                 
