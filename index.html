@@ -3,195 +3,531 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ứng Dụng Học Tiếng Nhật</title>
+    <title>Nihongo Pro - Ứng Dụng Học Tiếng Nhật</title>
     <style>
+        :root {
+            --primary-color: #d9534f;
+            --primary-hover: #c9302c;
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-main: #2c3e50;
+            --text-sub: #7f8c8d;
+            --accent-color: #2ecc71;
+        }
+
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f0f2f5;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
             margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
         }
-        .container {
-            background-color: white;
-            padding: 30px;
-            border-radius: 15px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-            width: 90%;
-            max-width: 500px;
-            text-align: center;
-        }
-        h1 {
-            color: #333;
-            margin-bottom: 20px;
-            font-size: 24px;
-        }
-        .quiz-box {
-            background: #f9f9f9;
-            padding: 20px;
-            border-radius: 10px;
-            margin-bottom: 20px;
-            border-left: 5px solid #007bff;
-            text-align: left;
-        }
-        .japanese {
-            font-size: 28px;
-            font-weight: bold;
-            color: #2c3e50;
-            display: block;
-            margin-bottom: 5px;
-        }
-        .vietnamese {
-            font-size: 18px;
-            color: #555;
-            display: none; /* Ẩn nghĩa lúc đầu để tự đoán */
-            margin-top: 10px;
-        }
-        button {
-            background-color: #007bff;
+
+        header {
+            width: 100%;
+            background: linear-gradient(135deg, #d9534f, #b52b27);
             color: white;
-            border: none;
-            padding: 10px 15px;
-            font-size: 16px;
-            border-radius: 5px;
+            text-align: center;
+            padding: 30px 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2rem;
+            letter-spacing: 1px;
+        }
+
+        header p {
+            margin: 5px 0 0 0;
+            opacity: 0.9;
+            font-size: 1rem;
+        }
+
+        .main-container {
+            width: 100%;
+            max-width: 700px;
+            padding: 20px;
+            box-sizing: border-box;
+            flex: 1;
+        }
+
+        /* Bộ lọc chủ đề */
+        .filter-section {
+            background: var(--card-bg);
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .filter-title {
+            font-weight: bold;
+            font-size: 0.95rem;
+            color: var(--text-sub);
+            text-transform: uppercase;
+        }
+
+        .select-wrapper {
+            position: relative;
+            display: flex;
+            width: 100%;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            font-size: 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            background-color: white;
+            color: var(--text-main);
             cursor: pointer;
-            margin-right: 10px;
-            margin-top: 10px;
-            transition: background 0.2s;
+            outline: none;
+            transition: border-color 0.2s;
         }
-        button:hover {
-            background-color: #0056b3;
+
+        select:focus {
+            border-color: var(--primary-color);
         }
-        .btn-audio {
-            background-color: #28a745;
+
+        /* Danh sách thẻ câu hỏi */
+        .quiz-list {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
         }
-        .btn-audio:hover {
-            background-color: #218838;
-        }
-        .btn-show {
-            background-color: #17a2b8;
-        }
-        .btn-show:hover {
-            background-color: #138496;
-        }
-        .navigation {
-            margin-top: 20px;
+
+        .quiz-card {
+            background: var(--card-bg);
+            border-left: 5px solid var(--primary-color);
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.04);
             display: flex;
             justify-content: space-between;
+            align-items: center;
+            transition: transform 0.2s, box-shadow 0.2s;
         }
-        .progress {
-            font-size: 14px;
-            color: #777;
-            margin-bottom: 10px;
+
+        .quiz-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.08);
+        }
+
+        .card-content {
+            flex: 1;
+            padding-right: 15px;
+        }
+
+        .tag {
+            display: inline-block;
+            font-size: 0.75rem;
+            background-color: #edf2f7;
+            color: #4a5568;
+            padding: 3px 8px;
+            border-radius: 4px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .japanese-text {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #1a202c;
+            margin-bottom: 6px;
+            line-height: 1.4;
+        }
+
+        .meaning-text {
+            font-size: 1.05rem;
+            color: var(--text-sub);
+        }
+
+        .btn-audio {
+            background-color: #f7fafc;
+            border: 1px solid #cbd5e0;
+            color: var(--text-main);
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+
+        .btn-audio:hover {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: white;
+            box-shadow: 0 4px 10px rgba(217, 83, 79, 0.3);
+        }
+
+        /* Nút đổi câu hỏi */
+        .action-section {
+            text-align: center;
+            margin-top: 30px;
+            margin-bottom: 50px;
+        }
+
+        .btn-refresh {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 14px 35px;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(217, 83, 79, 0.3);
+            transition: all 0.2s;
+        }
+
+        .btn-refresh:hover {
+            background-color: var(--primary-hover);
+            transform: scale(1.03);
+        }
+
+        /* Tác giả Footer */
+        footer {
+            width: 100%;
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            text-align: center;
+            padding: 20px;
+            box-sizing: border-box;
+            font-size: 0.9rem;
+            border-top: 3px solid var(--primary-color);
+        }
+
+        footer strong {
+            color: #f1c40f;
+            font-size: 0.95rem;
         }
     </style>
 </head>
 <body>
 
-<div class="container">
-    <h1>Học Tiếng Nhật Mỗi Ngày</h1>
-    <div class="progress">Câu hỏi: <span id="current-index">1</span>/5</div>
-    
-    <div class="quiz-box">
-        <span class="japanese" id="jp-text">こんにちは</span>
-        <button class="btn-audio" onclick="speak()">🔊 Nghe phát âm</button>
-        <button class="btn-show" onclick="toggleTranslation()">👁️ Xem dịch</button>
-        <div class="vietnamese" id="vi-text">Xin chào</div>
+    <header>
+        <h1>NIHONGO PRO</h1>
+        <p>Học Tiếng Nhật Thông Minh Mỗi Ngày</p>
+    </header>
+
+    <div class="main-container">
+        <!-- Bộ lọc -->
+        <div class="filter-section">
+            <div class="filter-title">Chọn chủ đề học tập:</div>
+            <div class="select-wrapper">
+                <select id="topic-select" onchange="generateQuestions()">
+                    <option value="all">-- Ngẫu nhiên tất cả chủ đề --</option>
+                    <option value="chao-hoi">Chào hỏi - Giao tiếp</option>
+                    <option value="tu-dong-hoa">Điện tự động hóa</option>
+                    <option value="an-uong">Ăn uống</option>
+                    <option value="du-lich">Du lịch</option>
+                    <option value="trang-phuc">Trang phục</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Vùng hiển thị 5 câu hỏi -->
+        <div class="quiz-list" id="quiz-list-container"></div>
+
+        <!-- Nút thao tác -->
+        <div class="action-section">
+            <button class="btn-refresh" onclick="generateQuestions()">Đổi 5 Câu Khác ↻</button>
+        </div>
     </div>
 
-    <div class="navigation">
-        <button onclick="previousQuestion()" id="btn-prev" style="visibility: hidden;">Câu trước</button>
-        <button onclick="nextQuestion()" id="btn-next">Câu tiếp theo</button>
-    </div>
-</div>
+    <footer>
+        Phần mềm được phát triển bởi tác giả: <strong>Phạm Văn Vũ</strong><br>
+        &copy; 2026 Toàn bộ bản quyền được bảo lưu.
+    </footer>
 
-<script>
-    // Kho dữ liệu tiếng Nhật của bạn (Có thể thêm bao nhiêu câu tùy thích vào đây)
-    const database = [
-        { jp: "こんにちは", vi: "Xin chào (Ban ngày)" },
-        { jp: "ありがとう ございます", vi: "Xin cảm ơn rất nhiều" },
-        { jp: "はじめまして", vi: "Rất hân hạnh được làm quen" },
-        { jp: "お元気ですか？", vi: "Bạn có khỏe không?" },
-        { jp: "さようなら", vi: "Tạm biệt" },
-        { jp: "すみません", vi: "Xin lỗi / Xin hỏi cho tôi hỏi" },
-        { jp: "おいしいです", vi: "Ngon lắm" },
-        { jp: "いくらですか？", vi: "Cái này bao nhiêu tiền?" },
-        { jp: "日本語がわかりません", vi: "Tôi không hiểu tiếng Nhật" },
-        { jp: "助けてください", vi: "Làm ơn giúp tôi với" }
-    ];
+    <script>
+        // KHO DỮ LIỆU CHUẨN 180 CÂU PHÂN CHIA THEO CHỦ ĐỀ
+        const database = {
+            "chao-hoi": [
+                { jp: "はじめまして。", vi: "Rất vui được gặp bạn (lần đầu tiên)." },
+                { jp: "どうぞよろしくお願いします。", vi: "Rất mong nhận được sự giúp đỡ." },
+                { jp: "おはようございます。", vi: "Chào buổi sáng." },
+                { jp: "こんにちは。", vi: "Chào buổi trưa/chiều." },
+                { jp: "こんばんは。", vi: "Chào buổi tối." },
+                { jp: "おやすみなさい。", vi: "Chúc ngủ ngon." },
+                { jp: "お元気ですか？", vi: "Bạn có khỏe không?" },
+                { jp: "おかげさまで元気です。", vi: "Nhờ trời tôi khỏe." },
+                { jp: "ありがとう。 / ありがとうございます。", vi: "Cảm ơn. / Xin cảm ơn rất nhiều." },
+                { jp: "すみません。", vi: "Xin lỗi / Xin hỏi..." },
+                { jp: "ごめんなさい。", vi: "Tôi xin lỗi." },
+                { jp: "いいえ、どういたしまして。", vi: "Không có chi, không sao đâu." },
+                { jp: "さようなら。", vi: "Tạm biệt (lâu ngày gặp lại)." },
+                { jp: "では、また。", vi: "Hẹn gặp lại nhé." },
+                { jp: "行ってきます。", vi: "Tôi đi đây (người đi ra ngoài nói)." },
+                { jp: "行ってらっしゃい。", vi: "Bạn đi nhé (người ở lại nói)." },
+                { jp: "ただいま。", vi: "Tôi đã về rồi đây." },
+                { jp: "おかえりなさい。", vi: "Bạn đã về rồi à." },
+                { jp: "お先に失礼します。", vi: "Tôi xin phép về trước." },
+                { jp: "お疲れ様でした。", vi: "Bạn đã vất vả rồi (sau ca làm)." },
+                { jp: "おめでとうございます。", vi: "Xin chúc mừng!" },
+                { jp: "お名前は何ですか？", vi: "Tên bạn là gì?" },
+                { jp: "私はヴーと申します。", vi: "Tôi tên là Vũ." },
+                { jp: "おいくつですか？", vi: "Bạn bao nhiêu tuổi?" },
+                { jp: "どこから来ましたか？", vi: "Bạn từ đâu đến?" },
+                { jp: "ベトナムから来ました。", vi: "Tôi đến từ Việt Nam." },
+                { jp: "しばらくでしたね。", vi: "Lâu rồi không gặp nhỉ." },
+                { jp: "お邪魔します。", vi: "Xin lỗi đã làm phiền (khi vào nhà)." },
+                { jp: "大丈夫ですか？", vi: "Bạn không sao chứ?" },
+                { jp: "はい、大丈夫です。", vi: "Vâng, tôi không sao." }
+            ],
+            "tu-dong-hoa": [
+                { jp: "自動化システム", vi: "Hệ thống tự động hóa" },
+                { jp: "制御盤の電源を入れてください。", vi: "Hãy bật nguồn tủ điều khiển." },
+                { jp: "PLCのプログラムを確認します。", vi: "Tôi sẽ kiểm tra chương trình PLC." },
+                { jp: "センサーが反応していません。", vi: "Cảm biến không phản hồi." },
+                { jp: "インバータの周波数を設定する。", vi: "Cài đặt tần số cho biến tần." },
+                { jp: "非常停止ボタンを押してください！", vi: "Hãy nhấn nút dừng khẩn cấp!" },
+                { jp: "電気回路図をチェックしてください。", vi: "Hãy kiểm tra sơ đồ mạch điện." },
+                { jp: "サーボモーターの調整が必要です。", vi: "Cần phải điều chỉnh động cơ servo." },
+                { jp: "通信エラーが発生しました。", vi: "Đã xảy ra lỗi giao tiếp/truyền thông." },
+                { jp: "配線が緩んでいます。", vi: "Dây dẫn bị lỏng." },
+                { jp: "タッチパネルの感度がいいです。", vi: "Độ nhạy màn hình cảm ứng rất tốt." },
+                { jp: "シーケンス制御の基本", vi: "Cơ bản về điều khiển tuần tự" },
+                { jp: "リレーの接点を点検する。", vi: "Kiểm tra tiếp điểm rơ-le." },
+                { jp: "近接センサーが壊れました。", vi: "Cảm biến tiệm cận bị hỏng rồi." },
+                { jp: "光電センサーの光軸調整", vi: "Điều chỉnh trục quang cảm biến quang" },
+                { jp: "電磁弁が作動しません。", vi: "Van điện từ không hoạt động." },
+                { jp: "主電源を切ってください。", vi: "Hãy tắt nguồn điện chính." },
+                { jp: "漏電遮断器がトリップした。", vi: "Aptomat chống rò đã bị nhảy (trip)." },
+                { jp: "三相誘導電動機", vi: "Động cơ không đồng bộ 3 pha" },
+                { jp: "電圧と電流を測定する。", vi: "Đo điện áp và dòng điện." },
+                { jp: "テスターを貸してください。", vi: "Cho tôi mượn đồng hồ vạn năng (vôm kế)." },
+                { jp: "回路の短絡（ショート）に注意。", vi: "Chú ý hiện tượng ngắn mạch (chập điện)." },
+                { jp: "アース（接地）を接続する。", vi: "Đấu dây nối đất (tiếp địa)." },
+                { jp: "ノイズ対策をしてください。", vi: "Hãy xử lý chống nhiễu." },
+                { jp: "パラメータを初期化する。", vi: "Khởi tạo lại (reset) tham số." },
+                { jp: "入出力信号（I/O）の確認", vi: "Kiểm tra tín hiệu vào/ra (I/O)." },
+                { jp: "コンデンサの容量抜け", vi: "Tụ điện bị suy hao điện dung." },
+                { jp: "トランスの二次側電圧", vi: "Điện áp phía thứ cấp của máy biến áp" },
+                { jp: "計器のキャリブレーション", vi: "Hiệu chuẩn thiết bị đo" },
+                { jp: "プログラムをバックアップする。", vi: "Sao lưu (backup) chương trình." },
+                { jp: "リミットスイッチの位置調整", vi: "Điều chỉnh vị trí công tắc hành trình" },
+                { jp: "空気圧バルブを点検する。", vi: "Kiểm tra van khí nén." },
+                { jp: "ソレノイドコイルの断線", vi: "Đứt cuộn dây solenoid" },
+                { jp: "エンコーダのパルス数", vi: "Số xung của bộ mã hóa vòng quay (encoder)" },
+                { jp: "マグネットスイッチ（電磁接触器）", vi: "Khởi động từ (công tắc tơ màng từ)" },
+                { jp: "手動モードに切り替えます。", vi: "Chuyển sang chế độ bằng tay (Manual)." },
+                { jp: "自動運転を開始します。", vi: "Bắt đầu vận hành tự động (Auto)." },
+                { jp: "シリンダーの動作が遅い。", vi: "Xilanh hoạt động bị chậm." },
+                { jp: "圧力スイッチのしきい値", vi: "Ngưỡng cài đặt của công tắc áp suất" },
+                { jp: "温度コントローラーの設定", vi: "Cài đặt bộ điều khiển nhiệt độ" },
+                { jp: "ヒューズが飛んでいます。", vi: "Cầu chì bị đứt (nổ) rồi." },
+                { jp: "絶縁抵抗を測定してください。", vi: "Hãy đo điện trở cách điện." },
+                { jp: "端子台のネジを締める。", vi: "Vặn chặt ốc ở cầu đấu (hộp nối)." },
+                { jp: "過負荷保護（サーマルリレー）", vi: "Bảo vệ quá tải (rơ-le nhiệt)" },
+                { jp: "アナログ信号のデバッグ", vi: "Sửa lỗi (debug) tín hiệu analog" },
+                { jp: "配線ダクト内にきれいに収める。", vi: "Gom dây gọn gàng vào trong máng cáp." },
+                { jp: "結線ミスがあります。", vi: "Có lỗi đấu nối sai dây." },
+                { jp: "定格電圧を確認してください。", vi: "Hãy xác nhận điện áp định mức." },
+                { jp: "直流（DC）と交流（AC）", vi: "Điện một chiều (DC) và xoay chiều (AC)" },
+                { jp: "ステップモーターの脱調", vi: "Mất bước của động cơ bước (step motor)" },
+                { jp: "制御アルゴリズムの変更", vi: "Thay đổi thuật toán điều khiển" },
+                { jp: "出力リレーがONのままです。", vi: "Rơ-le đầu ra cứ giữ trạng thái ON." },
+                { jp: "断線アラームが鳴った。", vi: "Cảnh báo đứt dây đã kêu lên." },
+                { jp: "試運転（テストラン）を行う。", vi: "Tiến hành chạy thử nghiệm (commissioning)." },
+                { jp: "メンテナンス周期の確認", vi: "Kiểm tra chu kỳ bảo dưỡng." },
+                { jp: "ファームウェアを更新する。", vi: "Cập nhật phần mềm hệ thống (firmware)." },
+                { jp: "防塵防滴仕様のケース", vi: "Vỏ tủ tiêu chuẩn chống bụi chống nước" },
+                { jp: "仕様書を読んでください。", vi: "Hãy đọc bảng thông số kỹ thuật." },
+                { jp: "稼働率を向上させる。", vi: "Nâng cao hiệu suất/tỷ lệ hoạt động." },
+                { jp: "システムが正常に起動しました。", vi: "Hệ thống đã khởi động bình thường." }
+            ],
+            "an-uong": [
+                { jp: "お腹が空きました。", vi: "Tôi đói bụng rồi." },
+                { jp: "喉が渇きました。", vi: "Tôi khát nước rồi." },
+                { jp: "いただきます。", vi: "Xin mời (nói trước khi ăn)." },
+                { jp: "ごちそうさまでした。", vi: "Cảm ơn vì bữa ăn ngon (nói sau khi ăn)." },
+                { jp: "メニューを見せてください。", vi: "Cho tôi xem thực đơn với." },
+                { jp: "これをお願いします。", vi: "Cho tôi món này." },
+                { jp: "美味しいです。", vi: "Ngon quá." },
+                { jp: "辛いです。", vi: "Cay quá." },
+                { jp: "甘いです。", vi: "Ngọt quá." },
+                { jp: "苦いです。", vi: "Đắng quá." },
+                { jp: "酸っぱいです。", vi: "Chua quá." },
+                { jp: "薄いです。", vi: "Nhạt quá." },
+                { jp: "お勘定をお願いします。", vi: "Tính tiền giúp tôi." },
+                { jp: "お水をください。", vi: "Cho tôi xin nước lọc." },
+                { jp: "おかわりをください。", vi: "Cho tôi thêm một chén/ly nữa." },
+                { jp: "日本料理が大好きです。", vi: "Tôi rất thích món ăn Nhật." },
+                { jp: "乾杯（かんぱい）！", vi: "Cạn ly! / Dzô!" },
+                { jp: "お持ち帰りにしてください。", vi: "Vui lòng cho tôi mang về." },
+                { jp: "箸（はし）の使い方", vi: "Cách dùng đũa" },
+                { jp: "スプーンとフォーク", vi: "Thìa và dĩa (nĩa)" },
+                { jp: "居酒屋（いざかや）に行こう。", vi: "Cùng đi quán nhậu (Izakaya) nào." },
+                { jp: "お勧めは何ですか？", vi: "Món gợi ý (món tủ) của quán là gì?" },
+                { jp: "これは何のお肉ですか？", vi: "Đây là thịt gì vậy?" },
+                { jp: "魚料理がいいです。", vi: "Món cá thì tốt hơn." },
+                { jp: "朝ご飯を食べましたか？", vi: "Bạn đã ăn sáng chưa?" },
+                { jp: "昼ご飯に行きましょう。", vi: "Cùng đi ăn trưa nào." },
+                { jp: "晩ご飯は何にしようか？", vi: "Tối nay ăn gì đây nhỉ?" },
+                { jp: "お腹がいっぱいです。", vi: "Tôi no bụng rồi." },
+                { jp: "アレルギーがあります。", vi: "Tôi bị dị ứng." },
+                { jp: "とても熱いので気をつけて。", vi: "Món này rất nóng nên hãy cẩn thận." }
+            ],
+            "du-lich": [
+                { jp: "駅はどこですか？", vi: "Nhà ga ở đâu vậy?" },
+                { jp: "切符売り場はどこですか？", vi: "Quầy bán vé ở đâu vậy?" },
+                { jp: "ここに行きたいです。", vi: "Tôi muốn đi đến chỗ này." },
+                { jp: "まっすぐ行ってください。", vi: "Hãy đi thẳng." },
+                { jp: "右に曲がってください。", vi: "Hãy rẽ phải." },
+                { jp: "左に曲がってください。", vi: "Hãy rẽ trái." },
+                { jp: "いくらですか？", vi: "Cái này bao nhiêu tiền?" },
+                { jp: "タクシーを呼んでください。", vi: "Hãy gọi taxi giúp tôi." },
+                { jp: "バス停はどこですか？", vi: "Trạm xe buýt ở đâu vậy?" },
+                { jp: "地図を貸してください。", vi: "Cho tôi mượn bản đồ với." },
+                { jp: "写真を撮ってもいいですか？", vi: "Tôi có thể chụp ảnh được không?" },
+                { jp: "ここに泊まります。", vi: "Tôi sẽ trú / ở lại đây." },
+                { jp: "チェックインをお願いします。", vi: "Vui lòng làm thủ tục nhận phòng (check-in)." },
+                { jp: "チェックアウトは何時ですか？", vi: "Mấy giờ thì trả phòng (check-out)?" },
+                { jp: "Wi-Fiのパスワードは何ですか？", vi: "Mật khẩu Wi-Fi là gì vậy?" },
+                { jp: "クレジットカードは使えますか？", vi: "Có dùng được thẻ tín dụng không?" },
+                { jp: "免税（めんぜい）できますか？", vi: "Có được miễn thuế không?" },
+                { jp: "お土産を買いたいです。", vi: "Tôi muốn mua quà lưu niệm." },
+                { jp: "有名な観光地", vi: "Địa điểm tham quan nổi tiếng" },
+                { jp: "富士山に登りたいです。", vi: "Tôi muốn leo núi Phú Sĩ." },
+                { jp: "新幹線（しんかんせん）のチケット", vi: "Vé tàu cao tốc Shinkansen" },
+                { jp: "荷物を預かってください。", vi: "Xin hãy giữ hành lý giúp tôi." },
+                { jp: "パスポートをなくしました！", vi: "Tôi mất hộ chiếu rồi!" },
+                { jp: "道に迷いました。", vi: "Tôi bị lạc đường rồi." },
+                { jp: "近くに銀行はありますか？", vi: "Gần đây có ngân hàng nào không?" },
+                { jp: "地下鉄の路線図", vi: "Bản đồ tuyến tàu điện ngầm" },
+                { jp: "大変素晴らしい景色です。", vi: "Phong cảnh vô cùng tuyệt vời." },
+                { jp: "どの電車に乗ればいいですか？", vi: "Tôi nên lên chuyến tàu nào?" },
+                { jp: "ここからの距離は遠いですか？", vi: "Khoảng cách từ đây có xa không?" },
+                { jp: "楽しい旅行にしてください！", vi: "Chúc bạn có chuyến du lịch vui vẻ!" }
+            ],
+            "trang-phuc": [
+                { jp: "服を買いに行きます。", vi: "Tôi đi mua quần áo." },
+                { jp: "試着してもいいですか？", vi: "Tôi mặc thử có được không?" },
+                { jp: "サイズが合いません。", vi: "Kích cỡ không vừa." },
+                { jp: "もっと大きいサイズはありますか？", vi: "Có kích cỡ lớn hơn không?" },
+                { jp: "もっと小さいサイズはありますか？", vi: "Có kích cỡ nhỏ hơn không?" },
+                { jp: "他の色はありますか？", vi: "Có màu sắc khác không?" },
+                { jp: "白いシャツを着ています。", vi: "Tôi đang mặc chiếc áo sơ mi trắng." },
+                { jp: "黒いズボンをはく。", vi: "Mặc (xỏ) quần màu đen." },
+                { jp: "靴を脱いでください。", vi: "Vui lòng cởi giày ra." },
+                { jp: "ネクタイを締める。", vi: "Thắt cà vạt." },
+                { jp: "この帽子はかっこいいですね。", vi: "Chiếc mũ này trông ngầu/đẹp trai nhỉ." },
+                { jp: "日本の着物（きもの）", vi: "Trang phục Kimono của Nhật Bản" },
+                { jp: "上着（うわぎ）を羽織る。", vi: "Khoác áo khoác ngoài." },
+                { jp: "冬はコートが必要です。", vi: "Mùa đông thì cần áo măng tô/áo khoác dày." },
+                { jp: "ハンカチを持っていますか？", vi: "Bạn có mang theo khăn tay không?" },
+                { jp: "お気に入りのワンピース", vi: "Chiếc váy đầm liền thân yêu thích" },
+                { jp: "ジーンズがとても似合っています。", vi: "Bạn mặc quần jean rất hợp đấy." },
+                { jp: "眼鏡（めがね）をかける。", vi: "Đeo kính mắt." },
+                { jp: "腕時計（うでどけい）の修理", vi: "Sửa chữa đồng hồ đeo tay" },
+                { jp: "新しい靴を買いました。", vi: "Tôi đã mua một đôi giày mới." },
+                { jp: "制服（せいふく）を着用する。", vi: "Mặc đồng phục." },
+                { jp: "作業着（さぎょうぎ）に着替える。", vi: "Thay sang quần áo bảo hộ lao động." },
+                { jp: "安全靴（あんぜんぐつ）をはく。", vi: "Đi giày bảo hộ." },
+                { jp: "ベルトが緩いです。", vi: "Thắt lưng bị lỏng." },
+                { jp: "派手（はで）な色ですね。", vi: "Màu sắc sặc sỡ loè loẹt nhỉ." },
+                { jp: "地味（じみ）なデザイン", vi: "Thiết kế giản dị/mộc mạc" },
+                { jp: "素材は綿（めん）100%です。", vi: "Chất liệu là 100% cotton (bông)." },
+                { jp: "洗濯（せんたく）の仕方が難しい。", vi: "Cách giặt giũ đồ này rất khó." },
+                { jp: "クリーニングに出す。", vi: "Mang đồ đi giặt là (giặt khô)." },
+                { jp: "衣替え（ころもがえ）の季節", vi: "Mùa thay đổi trang phục theo thời tiết" }
+            ]
+        };
 
-    let selectedQuestions = [];
-    let currentIndex = 0;
+        // Hàm xử lý hiển thị câu hỏi ngẫu nhiên dựa theo chủ đề đã chọn
+        function generateQuestions() {
+            const container = document.getElementById('quiz-list-container');
+            const selectedTopic = document.getElementById('topic-select').value;
+            container.innerHTML = ''; // Clear giao diện cũ
 
-    // Hàm chọn ngẫu nhiên 5 câu từ database khi load trang
-    function initApp() {
-        // Trộn ngẫu nhiên danh sách câu hỏi
-        let shuffled = [...database].sort(() => 0.5 - Math.random());
-        // Lấy 5 câu đầu tiên
-        selectedQuestions = shuffled.slice(0, 5);
-        currentIndex = 0;
-        showQuestion();
-    }
+            let pool = [];
 
-    // Hiển thị câu hỏi hiện tại
-    function showQuestion() {
-        let current = selectedQuestions[currentIndex];
-        document.getElementById("jp-text").innerText = current.jp;
-        document.getElementById("vi-text").innerText = current.vi;
-        document.getElementById("vi-text").style.display = "none"; // Ẩn dịch đi
-        document.getElementById("current-index").innerText = currentIndex + 1;
+            // Gom dữ liệu dựa theo lựa chọn lọc
+            if (selectedTopic === 'all') {
+                // Hợp nhất toàn bộ câu hỏi từ các chủ đề lại kèm tag gốc
+                for (let key in database) {
+                    database[key].forEach(item => {
+                        pool.push({ ...item, topicName: getTopicLabel(key) });
+                    });
+                }
+            } else {
+                // Chỉ lấy câu hỏi của chủ đề được chọn
+                database[selectedTopic].forEach(item => {
+                    pool.push({ ...item, topicName: getTopicLabel(selectedTopic) });
+                });
+            }
 
-        // Ẩn/hiện nút điều hướng
-        document.getElementById("btn-prev").style.visibility = currentIndex === 0 ? "hidden" : "visible";
-        if (currentIndex === selectedQuestions.length - 1) {
-            document.getElementById("btn-next").innerText = "Học lại (Đổi 5 câu mới)";
-        } else {
-            document.getElementById("btn-next").innerText = "Câu tiếp theo";
+            // Xáo trộn mảng câu hỏi
+            const shuffled = [...pool].sort(() => 0.5 - Math.random());
+            
+            // Cắt lấy 5 câu đầu tiên
+            const selectedQuestions = shuffled.slice(0, 5);
+
+            // Render giao diện thẻ
+            selectedQuestions.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'quiz-card';
+                
+                card.innerHTML = `
+                    <div class="card-content">
+                        <span class="tag">${item.topicName}</span>
+                        <div class="japanese-text">${item.jp}</div>
+                        <div class="meaning-text">${item.vi}</div>
+                    </div>
+                    <button class="btn-audio" onclick="speak('${item.jp}')" title="Nghe phát âm">🔊</button>
+                `;
+                
+                container.appendChild(card);
+            });
         }
-    }
 
-    // Tính năng đọc tiếng Nhật (Dùng công nghệ Text-to-Speech có sẵn của trình duyệt)
-    function speak() {
-        let text = selectedQuestions[currentIndex].jp;
-        let utterance = new SpeechSynthesisUtterance(text);
-        utterance.lang = 'ja-JP'; // Chọn ngôn ngữ là tiếng Nhật
-        window.speechSynthesis.speak(utterance);
-    }
-
-    // Ẩn/hiện bản dịch tiếng Việt
-    function toggleTranslation() {
-        let viText = document.getElementById("vi-text");
-        if (viText.style.display === "none") {
-            viText.style.display = "block";
-        } else {
-            viText.style.display = "none";
+        // Hàm phụ trợ chuyển đổi key chủ đề thành tên hiển thị tiếng Việt
+        function getTopicLabel(key) {
+            const labels = {
+                "chao-hoi": "Chào hỏi - Giao tiếp",
+                "tu-dong-hoa": "Điện tự động hóa",
+                "an-uong": "Ăn uống",
+                "du-lich": "Du lịch",
+                "trang-phuc": "Trang phục"
+            };
+            return labels[key] || "Khác";
         }
-    }
 
-    // Qua câu tiếp theo
-    function nextQuestion() {
-        if (currentIndex < selectedQuestions.length - 1) {
-            currentIndex++;
-            showQuestion();
-        } else {
-            // Nếu là câu cuối, bấm sẽ tự động reset và đổi sang 5 câu ngẫu nhiên mới
-            initApp();
+        // Tính năng Text-To-Speech đọc chuẩn tiếng Nhật bản xứ
+        function speak(text) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel(); // Tắt câu cũ đang đọc dở để đọc ngay câu mới
+                
+                // Loại bỏ phần ký tự tiếng Việt dạng gạch chéo phòng khi text chứa cả hai ngôn ngữ
+                const cleanText = text.split(" / ")[0];
+                
+                const utterance = new SpeechSynthesisUtterance(cleanText);
+                utterance.lang = 'ja-JP'; 
+                utterance.rate = 0.82; // Tốc độ đọc tự nhiên, chuẩn sư phạm
+                
+                window.speechSynthesis.speak(utterance);
+            } else {
+                alert("Hệ thống âm thanh không hỗ trợ trình duyệt này.");
+            }
         }
-    }
 
-    // Quay lại câu trước
-    function previousQuestion() {
-        if (currentIndex > 0) {
-            currentIndex--;
-            showQuestion();
-        }
-    }
-
-    // Chạy ứng dụng khi vừa vào trang
-    window.onload = initApp;
-</script>
-
+        // Tự động chạy lần đầu ngay khi mở ứng dụng
+        window.onload = generateQuestions;
+    </script>
 </body>
 </html>
