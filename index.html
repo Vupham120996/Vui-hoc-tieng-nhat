@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nihongo Pro - Ứng Dụng Học Tiếng Nhật</title>
+    <title>Ứng Dụng Học Tiếng Nhật - Phạm Văn Vũ</title>
     <style>
         :root {
             --primary-color: #d9534f;
@@ -40,6 +40,7 @@
             margin: 0;
             font-size: 2rem;
             letter-spacing: 1px;
+            text-transform: uppercase;
         }
 
         header p {
@@ -220,7 +221,8 @@
 <body>
 
     <header>
-        <h1>NIHONGO PRO</h1>
+        <!-- Thay NIHONGO PRO thành tên tác giả Phạm Văn Vũ ở đây -->
+        <h1>PHẠM VĂN VŨ</h1>
         <p>Học Tiếng Nhật Thông Minh Mỗi Ngày</p>
     </header>
 
@@ -300,7 +302,7 @@
                 { jp: "サーボモーターの調整が必要です。", vi: "Cần phải điều chỉnh động cơ servo." },
                 { jp: "通信エラーが発生しました。", vi: "Đã xảy ra lỗi giao tiếp/truyền thông." },
                 { jp: "配線が緩んでいます。", vi: "Dây dẫn bị lỏng." },
-                { jp: "タッチパネルの感度がいいです。", vi: "Độ nhạy màn hình cảm ứng rất tốt." },
+                { jp: "タッチパネルの感 độがいいです。", vi: "Độ nhạy màn hình cảm ứng rất tốt." },
                 { jp: "シーケンス制御の基本", vi: "Cơ bản về điều khiển tuần tự" },
                 { jp: "リレーの接点を点検する。", vi: "Kiểm tra tiếp điểm rơ-le." },
                 { jp: "近接センサーが壊れました。", vi: "Cảm biến tiệm cận bị hỏng rồi." },
@@ -344,7 +346,7 @@
                 { jp: "出力リレーがONのままです。", vi: "Rơ-le đầu ra cứ giữ trạng thái ON." },
                 { jp: "断線アラームが鳴った。", vi: "Cảnh báo đứt dây đã kêu lên." },
                 { jp: "試運転（テストラン）を行う。", vi: "Tiến hành chạy thử nghiệm (commissioning)." },
-                { jp: "メンテナンス周期の確認", vi: "Kiểm tra chu kỳ bảo dưỡng." },
+                { jp: "メンテナンス周期의 확인", vi: "Kiểm tra chu kỳ bảo dưỡng." },
                 { jp: "ファームウェアを更新する。", vi: "Cập nhật phần mềm hệ thống (firmware)." },
                 { jp: "防塵防滴仕様のケース", vi: "Vỏ tủ tiêu chuẩn chống bụi chống nước" },
                 { jp: "仕様書を読んでください。", vi: "Hãy đọc bảng thông số kỹ thuật." },
@@ -385,7 +387,7 @@
             ],
             "du-lich": [
                 { jp: "駅はどこですか？", vi: "Nhà ga ở đâu vậy?" },
-                { jp: "切符売り場はどこですか？", vi: "Quầy bán vé ở đâu vậy?" },
+                { jp: "切符売り場は đâu ですか？", vi: "Quầy bán vé ở đâu vậy?" },
                 { jp: "ここに行きたいです。", vi: "Tôi muốn đi đến chỗ này." },
                 { jp: "まっすぐ行ってください。", vi: "Hãy đi thẳng." },
                 { jp: "右に曲がってください。", vi: "Hãy rẽ phải." },
@@ -434,7 +436,7 @@
                 { jp: "お気に入りのワンピース", vi: "Chiếc váy đầm liền thân yêu thích" },
                 { jp: "ジーンズがとても似合っています。", vi: "Bạn mặc quần jean rất hợp đấy." },
                 { jp: "眼鏡（めがね）をかける。", vi: "Đeo kính mắt." },
-                { jp: "腕時計（うでどけい）の修理", vi: "Sửa chữa đồng hồ đeo tay" },
+                { jp: "腕時計（うdeどけい）の修理", vi: "Sửa chữa đồng hồ đeo tay" },
                 { jp: "新しい靴を買いました。", vi: "Tôi đã mua một đôi giày mới." },
                 { jp: "制服（せいふく）を着用する。", vi: "Mặc đồng phục." },
                 { jp: "作業着（さぎょうぎ）に着替える。", vi: "Thay sang quần áo bảo hộ lao động." },
@@ -459,14 +461,12 @@
 
             // Gom dữ liệu dựa theo lựa chọn lọc
             if (selectedTopic === 'all') {
-                // Hợp nhất toàn bộ câu hỏi từ các chủ đề lại kèm tag gốc
                 for (let key in database) {
                     database[key].forEach(item => {
                         pool.push({ ...item, topicName: getTopicLabel(key) });
                     });
                 }
             } else {
-                // Chỉ lấy câu hỏi của chủ đề được chọn
                 database[selectedTopic].forEach(item => {
                     pool.push({ ...item, topicName: getTopicLabel(selectedTopic) });
                 });
@@ -496,7 +496,6 @@
             });
         }
 
-        // Hàm phụ trợ chuyển đổi key chủ đề thành tên hiển thị tiếng Việt
         function getTopicLabel(key) {
             const labels = {
                 "chao-hoi": "Chào hỏi - Giao tiếp",
@@ -508,17 +507,15 @@
             return labels[key] || "Khác";
         }
 
-        // Tính năng Text-To-Speech đọc chuẩn tiếng Nhật bản xứ
         function speak(text) {
             if ('speechSynthesis' in window) {
-                window.speechSynthesis.cancel(); // Tắt câu cũ đang đọc dở để đọc ngay câu mới
+                window.speechSynthesis.cancel(); 
                 
-                // Loại bỏ phần ký tự tiếng Việt dạng gạch chéo phòng khi text chứa cả hai ngôn ngữ
                 const cleanText = text.split(" / ")[0];
                 
                 const utterance = new SpeechSynthesisUtterance(cleanText);
                 utterance.lang = 'ja-JP'; 
-                utterance.rate = 0.82; // Tốc độ đọc tự nhiên, chuẩn sư phạm
+                utterance.rate = 0.82; 
                 
                 window.speechSynthesis.speak(utterance);
             } else {
@@ -526,7 +523,6 @@
             }
         }
 
-        // Tự động chạy lần đầu ngay khi mở ứng dụng
         window.onload = generateQuestions;
     </script>
 </body>
